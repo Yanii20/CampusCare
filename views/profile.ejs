@@ -1,0 +1,329 @@
+<%- include("partials/header", { title, user, flash }) %>
+
+<div class="cc-account-page">
+
+  <div class="cc-account-heading">
+    <div class="eyebrow">ACCOUNT SETTINGS</div>
+    <h1>My Account</h1>
+    <p class="muted">Manage your profile and account preferences.</p>
+  </div>
+
+  <% if (typeof error !== "undefined" && error) { %>
+    <div class="alert error"><%= error %></div>
+  <% } %>
+
+  <section class="cc-account-panel">
+
+    <!-- ACCOUNT TABS -->
+    <div class="cc-account-tabs" role="tablist">
+      <button
+        type="button"
+        class="cc-tab active"
+        id="profile-tab"
+        role="tab"
+        aria-selected="true"
+        aria-controls="profile-panel"
+        data-tab="profile"
+      >
+        My Profile
+      </button>
+
+      <button
+        type="button"
+        class="cc-tab"
+        id="security-tab"
+        role="tab"
+        aria-selected="false"
+        aria-controls="security-panel"
+        data-tab="security"
+      >
+        Account Security
+      </button>
+    </div>
+
+    <!-- MY PROFILE TAB -->
+    <div
+      class="cc-tab-panel active"
+      id="profile-panel"
+      role="tabpanel"
+      aria-labelledby="profile-tab"
+    >
+
+      <form
+        action="/profile"
+        method="POST"
+        enctype="multipart/form-data"
+        class="cc-profile-form"
+      >
+
+        <div class="cc-profile-layout">
+
+          <!-- PROFILE PHOTO -->
+          <div class="cc-photo-column">
+
+            <div class="cc-photo-wrapper">
+
+              <% if (profile.profile_photo) { %>
+                <img
+                  src="<%= profile.profile_photo %>"
+                  alt="Profile photo"
+                  class="cc-profile-photo"
+                  id="profile-preview"
+                >
+              <% } else { %>
+                <div class="cc-profile-placeholder" id="profile-placeholder">
+                  <%= profile.name.trim().split(/\s+/).map(part => part[0]).slice(0, 2).join('').toUpperCase() %>
+                </div>
+
+                <img
+                  src=""
+                  alt="Profile preview"
+                  class="cc-profile-photo"
+                  id="profile-preview"
+                  hidden
+                >
+              <% } %>
+
+            </div>
+
+            <label for="profile-photo" class="cc-photo-upload">
+              <span>Change photo</span>
+            </label>
+
+            <input
+              type="file"
+              name="profile_photo"
+              id="profile-photo"
+              accept="image/*"
+              capture="user"
+              class="cc-hidden-input"
+            >
+
+            <small class="cc-photo-hint">JPG, PNG or WEBP. Maximum 5 MB.</small>
+
+          </div>
+
+          <!-- PERSONAL INFORMATION -->
+          <div class="cc-information-column">
+
+            <div class="cc-section-heading">
+              <h2>Personal Information</h2>
+              <p class="muted">Update your personal details below.</p>
+            </div>
+
+            <div class="cc-fields-grid">
+
+              <label class="cc-field cc-full-field" for="profile-name">
+                <span>Full Name <span class="required">*</span></span>
+                <input
+                  type="text"
+                  id="profile-name"
+                  name="name"
+                  value="<%= profile.name || '' %>"
+                  maxlength="100"
+                  required
+                >
+              </label>
+
+              <label class="cc-field cc-full-field" for="profile-email">
+                <span>Email Address <span class="required">*</span></span>
+                <input
+                  type="email"
+                  id="profile-email"
+                  name="email"
+                  value="<%= profile.email || '' %>"
+                  maxlength="150"
+                  required
+                >
+              </label>
+
+              <label class="cc-field" for="profile-phone">
+                <span>Phone Number</span>
+                <input
+                  type="tel"
+                  id="profile-phone"
+                  name="phone"
+                  value="<%= profile.phone || '' %>"
+                  maxlength="30"
+                  placeholder="e.g. 09XXXXXXXXX"
+                >
+              </label>
+
+              <label class="cc-field" for="profile-department">
+                <span>Department</span>
+                <input
+                  type="text"
+                  id="profile-department"
+                  name="department"
+                  value="<%= profile.department || '' %>"
+                  maxlength="100"
+                  placeholder="e.g. Information Technology"
+                >
+              </label>
+
+            </div>
+
+            <div class="cc-account-info">
+              <div>
+                <small>Account Type</small>
+                <strong><%= profile.role %></strong>
+              </div>
+
+              <div>
+                <small>Member Since</small>
+                <strong><%= profile.created_at || "Not available" %></strong>
+              </div>
+            </div>
+
+            <div class="cc-form-actions">
+              <button type="submit" class="button button-primary">
+                Save Changes
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- ACCOUNT SECURITY TAB -->
+    <div
+      class="cc-tab-panel"
+      id="security-panel"
+      role="tabpanel"
+      aria-labelledby="security-tab"
+      hidden
+    >
+
+      <div class="cc-security-content">
+
+        <div class="cc-section-heading">
+          <h2>Change Password</h2>
+          <p class="muted">
+            Update your password to keep your CampusCare account secure.
+          </p>
+        </div>
+
+        <form
+          action="/profile/password"
+          method="POST"
+          class="cc-security-form"
+        >
+
+          <label class="cc-field" for="current-password">
+            <span>Current Password <span class="required">*</span></span>
+            <input
+              type="password"
+              id="current-password"
+              name="current_password"
+              autocomplete="current-password"
+              required
+            >
+          </label>
+
+          <label class="cc-field" for="new-password">
+            <span>New Password <span class="required">*</span></span>
+            <input
+              type="password"
+              id="new-password"
+              name="new_password"
+              minlength="8"
+              autocomplete="new-password"
+              required
+            >
+            <small>Use at least 8 characters.</small>
+          </label>
+
+          <label class="cc-field" for="confirm-password">
+            <span>Confirm New Password <span class="required">*</span></span>
+            <input
+              type="password"
+              id="confirm-password"
+              name="confirm_password"
+              minlength="8"
+              autocomplete="new-password"
+              required
+            >
+          </label>
+
+          <div class="cc-form-actions">
+            <button type="submit" class="button button-primary">
+              Update Password
+            </button>
+          </div>
+
+        </form>
+
+      </div>
+    </div>
+
+  </section>
+</div>
+
+<script>
+  // Profile tabs
+  const accountTabs = document.querySelectorAll(".cc-tab");
+  const accountPanels = document.querySelectorAll(".cc-tab-panel");
+
+  accountTabs.forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      const selectedTab = this.dataset.tab;
+
+      accountTabs.forEach(function (item) {
+        item.classList.remove("active");
+        item.setAttribute("aria-selected", "false");
+      });
+
+      accountPanels.forEach(function (panel) {
+        panel.classList.remove("active");
+        panel.hidden = true;
+      });
+
+      this.classList.add("active");
+      this.setAttribute("aria-selected", "true");
+
+      const selectedPanel = document.getElementById(selectedTab + "-panel");
+      selectedPanel.hidden = false;
+      selectedPanel.classList.add("active");
+    });
+  });
+
+  // Profile photo preview
+  const photoInput = document.getElementById("profile-photo");
+  const photoPreview = document.getElementById("profile-preview");
+  const photoPlaceholder = document.getElementById("profile-placeholder");
+
+  photoInput.addEventListener("change", function () {
+    const file = this.files[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      alert("Please select a valid image.");
+      this.value = "";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert("The image must not exceed 5 MB.");
+      this.value = "";
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function (event) {
+      photoPreview.src = event.target.result;
+      photoPreview.hidden = false;
+
+      if (photoPlaceholder) {
+        photoPlaceholder.hidden = true;
+      }
+    };
+
+    reader.readAsDataURL(file);
+  });
+</script>
+
+<%- include("partials/footer") %>
