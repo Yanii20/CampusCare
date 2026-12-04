@@ -1,8 +1,327 @@
-<%- include("partials/header", { title, user, flash }) %>
-<div class="page-heading"><div><div class="eyebrow">REQUEST DETAILS</div><h1>Request #<%= request.id %></h1><p class="muted">Submitted <%= request.created_at %></p></div><a class="button button-ghost" href="<%= ['admin','staff'].includes(user.role) ? '/requests/manage' : '/requests/mine' %>">← Back to requests</a></div>
-<div class="detail-layout"><section class="panel detail-main"><div class="detail-title-row"><div><span class="status status-<%= request.status.toLowerCase().replace(" ", "-") %>"><%= request.status %></span><h2><%= request.title %></h2></div><span class="priority priority-<%= request.priority.toLowerCase() %>"><%= request.priority %> priority</span></div>
-<div class="detail-grid"><div><small>Category</small><strong><%= request.category %></strong></div><div><small>Location</small><strong><%= request.location %></strong></div><div><small>Submitted by</small><strong><%= request.requester_name %></strong></div><div><small>Assigned staff</small><strong><%= request.assigned_name || "Not assigned" %></strong></div></div>
-<div class="description-block"><h3>Description</h3><p class="preserve-lines"><%= request.description %></p></div>
-<div class="detail-meta"><span>Created: <%= request.created_at %></span><span>Last updated: <%= request.updated_at %></span></div></section>
-<aside class="help-card"><div class="eyebrow">STATUS GUIDE</div><h3>What happens next?</h3><p><strong>Pending</strong><br><span class="muted">The request has been received and is waiting for action.</span></p><p><strong>In Progress</strong><br><span class="muted">Maintenance work is underway.</span></p><p><strong>Completed</strong><br><span class="muted">The reported work has been marked complete.</span></p></aside></div>
+
+<%- include("partials/header") %>
+
+<main class="page-content">
+
+  <!-- PAGE HEADER -->
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">MAINTENANCE REQUEST</p>
+      <h1>Request #<%= request.id %></h1>
+      <p>View the details and progress of this maintenance request.</p>
+    </div>
+
+    <div>
+      <% if (user.role === "admin" || user.role === "staff") { %>
+        <a href="/requests/manage" class="button button-secondary">
+          Back to Requests
+        </a>
+      <% } else { %>
+        <a href="/requests/mine" class="button button-secondary">
+          Back to My Requests
+        </a>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- REQUEST INFORMATION -->
+  <section class="panel">
+
+    <div class="section-heading">
+      <div>
+        <h2>Request Information</h2>
+        <p>Details submitted by the requester.</p>
+      </div>
+
+      <span class="status-badge status-<%= request.status.toLowerCase().replace(/\s+/g, '-') %>">
+        <%= request.status %>
+      </span>
+    </div>
+
+    <div class="request-details-content">
+
+      <div class="detail-item">
+        <small>Request Title</small>
+        <strong><%= request.title %></strong>
+      </div>
+
+      <div class="detail-item">
+        <small>Category</small>
+        <strong><%= request.category %></strong>
+      </div>
+
+      <div class="detail-item">
+        <small>Location</small>
+        <strong><%= request.location %></strong>
+      </div>
+
+      <div class="detail-item">
+        <small>Priority</small>
+        <strong><%= request.priority %></strong>
+      </div>
+
+      <div class="detail-item">
+        <small>Requester</small>
+        <strong><%= request.requester_name %></strong>
+      </div>
+
+      <div class="detail-item">
+        <small>Requester Email</small>
+        <strong><%= request.requester_email %></strong>
+      </div>
+
+      <div class="detail-item">
+        <small>Assigned Staff</small>
+        <strong><%= request.assigned_name || "Not yet assigned" %></strong>
+      </div>
+
+      <div class="detail-item">
+        <small>Date Submitted</small>
+        <strong>
+          <%= request.created_at
+            ? new Date(request.created_at).toLocaleString()
+            : "Not available" %>
+        </strong>
+      </div>
+
+      <div class="detail-item">
+        <small>Last Updated</small>
+        <strong>
+          <%= request.updated_at
+            ? new Date(request.updated_at).toLocaleString()
+            : "Not available" %>
+        </strong>
+      </div>
+
+    </div>
+
+    <div class="request-description">
+      <h3>Description</h3>
+      <p><%= request.description %></p>
+    </div>
+
+    <!-- ATTACHED REQUEST PHOTO -->
+    <% if (request.photo_path) { %>
+      <div class="request-photo-section">
+        <h3>Attached Photo</h3>
+
+        <a href="<%= request.photo_path %>" target="_blank" rel="noopener">
+          <img
+            src="<%= request.photo_path %>"
+            alt="Maintenance request attachment"
+            class="request-photo"
+          >
+        </a>
+      </div>
+    <% } %>
+
+  </section>
+
+  <!-- STAFF / ADMIN STATUS INFORMATION -->
+  <% if (user.role === "admin" || user.role === "staff") { %>
+    <section class="panel">
+      <h2>Request Progress</h2>
+
+      <p>
+        Current status:
+        <strong><%= request.status %></strong>
+      </p>
+
+      <p>
+        Assigned staff:
+        <strong><%= request.assigned_name || "Not yet assigned" %></strong>
+      </p>
+
+      <a href="/requests/manage" class="button button-primary">
+        Manage Requests
+      </a>
+    </section>
+  <% } %>
+
+  <!-- STAFF RATING -->
+  <section class="cc-rating-section">
+
+    <h3>Service Rating</h3>
+    <p>Rate the maintenance service provided for this request.</p>
+
+    <!-- SHOW EXISTING RATING -->
+    <% if (request.requester_rating) { %>
+
+      <div class="cc-rating-display">
+        <% for (let star = 1; star <= 5; star++) { %>
+          <span class="<%= star <= request.requester_rating ? 'cc-star-filled' : 'cc-star-empty' %>">
+            ★
+          </span>
+        <% } %>
+
+        <strong>
+          <%= request.requester_rating %> / 5
+        </strong>
+      </div>
+
+      <% if (request.rating_feedback) { %>
+        <div class="cc-rating-feedback">
+          <small>Requester Feedback</small>
+          <p><%= request.rating_feedback %></p>
+        </div>
+      <% } %>
+
+      <p class="muted-text">
+        Thank you! Your rating has already been submitted.
+      </p>
+
+    <!-- SHOW RATING FORM -->
+    <% } else if (canRate) { %>
+
+      <form
+        action="/requests/<%= request.id %>/rate"
+        method="POST"
+        id="ratingForm"
+      >
+
+        <label>How would you rate the service?</label>
+
+        <div class="cc-star-picker" id="starPicker">
+
+          <% for (let star = 1; star <= 5; star++) { %>
+            <button
+              type="button"
+              class="cc-star-button"
+              data-rating="<%= star %>"
+              aria-label="Rate <%= star %> out of 5"
+              aria-pressed="false"
+            >
+              ★
+            </button>
+          <% } %>
+
+        </div>
+
+        <input
+          type="hidden"
+          name="rating"
+          id="ratingValue"
+          required
+        >
+
+        <p class="cc-rating-label" id="ratingLabel">
+          Select your rating
+        </p>
+
+        <div class="form-group">
+          <label for="feedback">Feedback (Optional)</label>
+
+          <textarea
+            id="feedback"
+            name="feedback"
+            rows="4"
+            maxlength="1000"
+            placeholder="Share your experience with the maintenance service..."
+          ></textarea>
+        </div>
+
+        <button
+          type="submit"
+          class="button button-primary"
+          id="submitRating"
+          disabled
+        >
+          Submit Rating
+        </button>
+
+      </form>
+
+    <!-- REQUEST NOT COMPLETED -->
+    <% } else if (isOwner && request.status !== "Completed") { %>
+
+      <p>
+        You can submit your rating once this maintenance request has been completed.
+      </p>
+
+      <span class="status-badge">
+        Waiting for Completion
+      </span>
+
+    <% } else { %>
+
+      <p>
+        No rating has been submitted for this request yet.
+      </p>
+
+    <% } %>
+
+  </section>
+
+  <!-- REQUEST TIMELINE / HELP -->
+  <section class="panel">
+    <h2>Request Status Guide</h2>
+
+    <div class="status-guide">
+      <p>
+        <strong>Pending</strong> – Your request has been received and is waiting for action.
+      </p>
+
+      <p>
+        <strong>In Progress</strong> – Maintenance staff are currently working on your request.
+      </p>
+
+      <p>
+        <strong>Completed</strong> – The maintenance request has been finished.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<!-- STAR RATING SCRIPT -->
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const picker = document.getElementById("starPicker");
+
+    if (!picker) return;
+
+    const stars = picker.querySelectorAll(".cc-star-button");
+    const ratingInput = document.getElementById("ratingValue");
+    const ratingLabel = document.getElementById("ratingLabel");
+    const submitButton = document.getElementById("submitRating");
+    const ratingForm = document.getElementById("ratingForm");
+
+    const labels = {
+      1: "Poor",
+      2: "Fair",
+      3: "Good",
+      4: "Very Good",
+      5: "Excellent"
+    };
+
+    function selectRating(value) {
+      ratingInput.value = value;
+      ratingLabel.textContent = labels[value] + " - " + value + " out of 5";
+
+      stars.forEach(function (star) {
+        const starValue = Number(star.dataset.rating);
+        const selected = starValue <= value;
+
+        star.classList.toggle("selected", selected);
+        star.setAttribute("aria-pressed", String(starValue === value));
+      });
+
+      submitButton.disabled = false;
+    }
+
+    stars.forEach(function (star) {
+      star.addEventListener("click", function () {
+        selectRating(Number(star.dataset.rating));
+      });
+    });
+
+    ratingForm.addEventListener("submit", function (event) {
+      if (!ratingInput.value) {
+        event.preventDefault();
+        ratingLabel.textContent = "Please select a rating first.";
+      }
+    });
+  });
+</script>
+
 <%- include("partials/footer") %>
