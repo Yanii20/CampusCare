@@ -1,4 +1,3 @@
-
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
 
 :root {
@@ -1714,7 +1713,6 @@ textarea {
   }
 }
 
-
 /* COMPLETION PHOTO UPLOAD */
 
 .cc-completion-upload {
@@ -1740,4 +1738,704 @@ textarea {
 
 .inline-update {
   min-width: 170px;
+}
+
+/* ==========================================
+   REQUEST DETAILS - MINIMAL LAYOUT
+   Smaller images and cleaner information grid
+========================================== */
+
+.page-content {
+  width: min(100% - 48px, 1240px);
+  margin: 0 auto;
+  padding: 34px 0 56px;
+}
+
+.page-content > .page-heading {
+  align-items: center;
+  margin-bottom: 26px;
+}
+
+.page-content > .page-heading h1 {
+  margin: 4px 0 7px;
+}
+
+.page-content > .page-heading p:not(.eyebrow) {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.page-content > .panel {
+  padding: 26px 30px;
+  margin-bottom: 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+
+.page-content .section-heading {
+  padding: 0 0 22px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+}
+
+.page-content .section-heading h2,
+.page-content > .panel > h2 {
+  margin: 0 0 5px;
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.page-content .section-heading p {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.request-details-content {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px 28px;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.detail-item small {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.detail-item strong {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.request-description {
+  margin-top: 26px;
+  padding-top: 21px;
+  border-top: 1px solid var(--line);
+}
+
+.request-description h3,
+.request-photo-section h3 {
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.request-description p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.request-photo-section {
+  margin-top: 24px;
+  padding-top: 21px;
+  border-top: 1px solid var(--line);
+}
+
+.request-photo-section a {
+  display: inline-block;
+  max-width: 100%;
+  line-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--soft);
+}
+
+.request-photo {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  max-height: 280px;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 8px;
+  transition: transform .2s ease;
+}
+
+.request-photo-section a:hover .request-photo {
+  transform: scale(1.025);
+}
+
+.page-content .cc-rating-section {
+  max-width: 100%;
+  margin: 18px 0;
+  padding: 25px 30px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+
+.page-content .cc-rating-section > p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.page-content .cc-rating-section form {
+  max-width: 620px;
+  margin-top: 18px;
+}
+
+.page-content .cc-rating-section form > label,
+.page-content .cc-rating-section .form-group > label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.page-content .cc-rating-section textarea {
+  min-height: 105px;
+  resize: vertical;
+}
+
+.page-content .cc-rating-section .button {
+  margin-top: 12px;
+}
+
+.page-content .status-guide {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.page-content .status-guide p {
+  margin: 0;
+  padding: 14px 15px;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.page-content .status-guide strong {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--ink);
+  font-size: 12px;
+}
+
+@media (max-width: 900px) {
+  .request-details-content {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .page-content .status-guide {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .page-content {
+    width: min(100% - 28px, 1240px);
+    padding: 24px 0 38px;
+  }
+
+  .page-content > .page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .page-content > .panel,
+  .page-content .cc-rating-section {
+    padding: 20px 18px;
+  }
+
+  .page-content .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .request-details-content {
+    grid-template-columns: 1fr 1fr;
+    gap: 18px 14px;
+  }
+
+  .request-photo {
+    max-width: 100%;
+    max-height: 230px;
+  }
+}
+
+@media (max-width: 380px) {
+  .request-details-content {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =====================================
+   REQUEST DETAILS - PHOTO SIZE FIX
+===================================== */
+
+.request-photo-section {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.request-photo-section h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.request-photo-section p {
+  margin-bottom: 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.request-photo-section a {
+  display: inline-block;
+  max-width: 100%;
+}
+
+.request-photo {
+  display: block;
+  width: 100%;
+  max-width: 380px;
+  height: 240px;
+  object-fit: cover;
+  object-position: center;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .request-photo {
+    max-width: 100%;
+    height: 210px;
+  }
+}
+
+
+/* =========================================
+   CAMPUSCARE - REQUEST DETAILS
+   Minimal layout and controlled photo size
+========================================= */
+
+.cc-request-page {
+  width: 100%;
+  max-width: 1250px;
+  margin: 0 auto;
+  padding-bottom: 40px;
+  min-width: 0;
+}
+
+.cc-request-heading {
+  margin-bottom: 24px;
+}
+
+.cc-request-panel,
+.cc-progress-panel,
+.cc-rating-section,
+.cc-status-guide-panel {
+  padding: 28px;
+  margin-bottom: 22px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.cc-request-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.cc-request-section-heading h2,
+.cc-progress-panel h2,
+.cc-rating-heading h2,
+.cc-status-guide-panel h2 {
+  margin: 0 0 6px;
+  font-size: 21px;
+  font-weight: 650;
+}
+
+.cc-request-section-heading p,
+.cc-rating-heading p {
+  margin: 0;
+}
+
+/* DETAILS GRID */
+
+.cc-request-details-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px 30px;
+  padding-bottom: 26px;
+  border-bottom: 1px solid var(--line);
+}
+
+.cc-detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.cc-detail-item span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.cc-detail-item strong {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+/* DESCRIPTION */
+
+.cc-request-description {
+  padding: 22px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.cc-request-description h3 {
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.cc-request-description p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* PHOTO SECTION */
+
+.cc-photo-section {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  padding-top: 24px;
+  margin-top: 4px;
+  min-width: 0;
+}
+
+.cc-photo-heading {
+  margin-bottom: 14px;
+}
+
+.cc-photo-heading h3 {
+  margin: 0 0 5px;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.cc-photo-heading p {
+  margin: 0;
+  font-size: 13px;
+}
+
+/*
+  IMPORTANT:
+  These rules deliberately use high specificity
+  and !important to override existing global img rules.
+*/
+
+.cc-request-page .cc-photo-section .cc-request-photo-link {
+  display: inline-flex !important;
+  width: auto !important;
+  max-width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: hidden;
+  vertical-align: top;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--canvas);
+}
+
+.cc-request-page .cc-photo-section img.cc-request-photo {
+  display: block !important;
+
+  width: auto !important;
+  height: auto !important;
+
+  max-width: 420px !important;
+  max-height: 280px !important;
+
+  min-width: 0 !important;
+  min-height: 0 !important;
+
+  object-fit: contain !important;
+  object-position: center !important;
+
+  border-radius: 8px;
+  background: var(--canvas);
+}
+
+.cc-photo-caption {
+  display: block;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.cc-completion-photo-section {
+  border-top: 1px solid var(--line);
+  padding-top: 24px;
+}
+
+.cc-no-photo {
+  margin-top: 22px;
+  padding: 15px;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* PROGRESS */
+
+.cc-progress-panel > p {
+  margin-top: 0;
+}
+
+.cc-progress-info {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin: 22px 0;
+}
+
+.cc-progress-info > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 15px;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.cc-progress-info span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.cc-progress-info strong {
+  font-size: 14px;
+}
+
+/* RATING */
+
+.cc-rating-section {
+  background: var(--surface);
+}
+
+.cc-rating-heading {
+  margin-bottom: 20px;
+}
+
+.cc-rating-form > label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.cc-star-picker {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 8px 0;
+}
+
+.cc-rating-section .cc-star-button {
+  width: auto !important;
+  min-width: 0;
+  padding: 0 3px !important;
+  border: none !important;
+  background: transparent !important;
+  color: #c9c9c9;
+  font-size: 34px;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.cc-rating-section .cc-star-button:hover {
+  transform: scale(1.1);
+}
+
+.cc-rating-section .cc-star-button.selected {
+  color: #e5a000;
+}
+
+.cc-rating-label {
+  min-height: 18px;
+  margin: 8px 0 18px;
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.cc-rating-section button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.cc-rating-display {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.cc-rating-stars {
+  display: flex;
+  gap: 3px;
+  font-size: 26px;
+}
+
+.cc-star-filled {
+  color: #e5a000;
+}
+
+.cc-star-empty {
+  color: #d2d2d2;
+}
+
+.cc-rating-display strong {
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.cc-rating-feedback {
+  margin: 16px 0;
+  padding: 15px;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.cc-rating-feedback span {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.cc-rating-feedback p {
+  margin: 7px 0 0;
+  font-size: 14px;
+  white-space: pre-wrap;
+}
+
+.cc-rating-thanks {
+  font-size: 13px;
+}
+
+.cc-rating-waiting {
+  padding: 15px;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.cc-rating-waiting strong {
+  font-size: 14px;
+}
+
+.cc-rating-waiting p {
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+
+/* STATUS GUIDE */
+
+.cc-status-guide {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.cc-status-guide p {
+  margin: 0;
+  padding: 12px 14px;
+  background: var(--canvas);
+  border-radius: 7px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.cc-status-guide strong {
+  color: var(--ink);
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+  .cc-request-details-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .cc-request-panel,
+  .cc-progress-panel,
+  .cc-rating-section,
+  .cc-status-guide-panel {
+    padding: 18px;
+  }
+
+  .cc-request-section-heading {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .cc-request-details-grid {
+    grid-template-columns: 1fr;
+    gap: 17px;
+  }
+
+  .cc-progress-info {
+    grid-template-columns: 1fr;
+  }
+
+  .cc-request-page .cc-photo-section img.cc-request-photo {
+    max-width: 100% !important;
+    max-height: 240px !important;
+  }
+
+  .cc-rating-section .cc-star-button {
+    font-size: 30px;
+  }
 }
