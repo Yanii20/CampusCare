@@ -22,7 +22,13 @@
       <div class="alert error"><%= error %></div>
     <% } %>
 
-    <form method="POST" action="/requests" class="form-stack" id="request-form">
+    <form
+      method="POST"
+      action="/requests"
+      class="form-stack"
+      id="request-form"
+      enctype="multipart/form-data"
+    >
 
       <!-- REQUEST TITLE -->
       <label for="request-title">
@@ -116,6 +122,45 @@
         </small>
       </label>
 
+      <!-- REQUEST PHOTO -->
+      <div class="form-stack">
+        <label for="request-photo">
+          <span>Attach a photo (Optional)</span>
+
+          <input
+            type="file"
+            id="request-photo"
+            name="request_photo"
+            accept="image/*"
+            capture="environment"
+          >
+
+          <small>
+            You can choose an existing photo or take a picture using your device camera.
+            Maximum file size: 5 MB.
+          </small>
+        </label>
+
+        <div id="photo-preview-container" style="display:none;">
+          <p><strong>Photo preview</strong></p>
+
+          <img
+            id="photo-preview"
+            src=""
+            alt="Request photo preview"
+            style="max-width:100%; max-height:250px; border-radius:10px; object-fit:contain;"
+          >
+
+          <button
+            type="button"
+            class="button button-ghost"
+            id="remove-photo"
+          >
+            Remove photo
+          </button>
+        </div>
+      </div>
+
       <!-- FORM ACTIONS -->
       <div class="form-actions">
         <a href="/dashboard" class="button button-ghost">
@@ -140,6 +185,7 @@
       <li>Choose the exact building and room.</li>
       <li>Describe what is broken or needs attention.</li>
       <li>Choose Urgent only for issues that need immediate attention.</li>
+      <li>Attach a photo to help maintenance staff understand the problem.</li>
     </ul>
 
     <p class="muted">
@@ -148,7 +194,7 @@
   </aside>
 </div>
 
-<!-- CHARACTER COUNTERS -->
+<!-- CHARACTER COUNTERS AND PHOTO PREVIEW -->
 <script>
   const characterFields = [
     {
@@ -175,6 +221,50 @@
 
     input.addEventListener("input", updateCounter);
     updateCounter();
+  });
+
+  // PHOTO PREVIEW
+  const photoInput = document.getElementById("request-photo");
+  const photoPreview = document.getElementById("photo-preview");
+  const previewContainer = document.getElementById("photo-preview-container");
+  const removePhotoButton = document.getElementById("remove-photo");
+
+  photoInput.addEventListener("change", function () {
+    const file = this.files[0];
+
+    if (!file) {
+      previewContainer.style.display = "none";
+      return;
+    }
+
+    if (!file.type.startsWith("image/")) {
+      alert("Please select an image file.");
+      this.value = "";
+      previewContainer.style.display = "none";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert("The image must be 5 MB or smaller.");
+      this.value = "";
+      previewContainer.style.display = "none";
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function (event) {
+      photoPreview.src = event.target.result;
+      previewContainer.style.display = "block";
+    };
+
+    reader.readAsDataURL(file);
+  });
+
+  removePhotoButton.addEventListener("click", function () {
+    photoInput.value = "";
+    photoPreview.src = "";
+    previewContainer.style.display = "none";
   });
 </script>
 

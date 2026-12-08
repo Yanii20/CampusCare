@@ -1,3 +1,4 @@
+
 const Database = require("better-sqlite3");
 const path = require("path");
 const bcrypt = require("bcryptjs");
@@ -13,6 +14,9 @@ db.exec(`
     email TEXT NOT NULL UNIQUE COLLATE NOCASE,
     password_hash TEXT NOT NULL,
     role TEXT NOT NULL CHECK (role IN ('student', 'faculty', 'staff', 'admin')),
+    profile_photo TEXT,
+    phone TEXT,
+    department TEXT,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   );
 
@@ -24,25 +28,86 @@ db.exec(`
     location TEXT NOT NULL,
     priority TEXT NOT NULL DEFAULT 'Normal',
     description TEXT NOT NULL,
-    status TEXT NOT NULL DEFAULT 'Pending' CHECK (status IN ('Pending', 'In Progress', 'Completed')),
+    photo_path TEXT,
+    status TEXT NOT NULL DEFAULT 'Pending'
+      CHECK (status IN ('Pending', 'In Progress', 'Completed')),
     assigned_to INTEGER,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id),
     FOREIGN KEY (assigned_to) REFERENCES users(id)
   );
+
+  CREATE TABLE IF NOT EXISTS ratings (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    request_id INTEGER NOT NULL UNIQUE,
+    user_id INTEGER NOT NULL,
+    staff_id INTEGER,
+    rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    feedback TEXT,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (request_id) REFERENCES requests(id),
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (staff_id) REFERENCES users(id)
+  );
 `);
 
+// Migration for existing databases
+function addColumnIfMissing(table, column, definition) {
+  const columns = db.pragma(`table_info(${table})`);
+
+  if (!columns.some(col => col.name === column)) {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+  }
+}
+
+addColumnIfMissing("users", "profile_photo", "TEXT");
+addColumnIfMissing("users", "phone", "TEXT");
+addColumnIfMissing("users", "department", "TEXT");
+
+addColumnIfMissing("requests", "photo_path", "TEXT");
+
+// Default accounts
 const seedUsers = [
-  { name: "Campus Administrator", email: "admin@gmail.com", password: "Admin123!", role: "admin" },
-  { name: "Maintenance Staff", email: "staff@gmail.com", password: "Staff123!", role: "staff" },
-  { name: "Sample Student", email: "student@gmail.com", password: "Student123!", role: "student" },
-  { name: "Sample Faculty", email: "faculty@gmail.com", password: "Faculty123!", role: "faculty" }
+  {
+    name: "Campus Administrator",
+    email: "admin@gmail.com",
+    password: "Admin123!",
+    role: "admin"
+  },
+  {
+    name: "Maintenance Staff",
+    email: "staff@gmail.com",
+    password: "Staff123!",
+    role: "staff"
+  },
+  {
+    name: "Sample Student",
+    email: "student@gmail.com",
+    password: "Student123!",
+    role: "student"
+  },
+  {
+    name: "Sample Faculty",
+    email: "faculty@gmail.com",
+    password: "Faculty123!",
+    role: "faculty"
+  }
 ];
 
-const insertUser = db.prepare("INSERT OR IGNORE INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)");
+const insertUser = db.prepare(`
+  INSERT OR IGNORE INTO users
+  (name, email, password_hash, role)
+  VALUES (?, ?, ?, ?)
+`);
+
 for (const user of seedUsers) {
-  insertUser.run(user.name, user.email, bcrypt.hashSync(user.password, 10), user.role);
+  insertUser.run(
+    user.name,
+    user.email,
+    bcrypt.hashSync(user.password, 10),
+    user.role
+  );
 }
 
 module.exports = db;
