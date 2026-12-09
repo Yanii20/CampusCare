@@ -1,20 +1,56 @@
-
 <%- include("partials/header", { title, user: null, flash }) %>
 
-<section class="narrow-page">
-  <div class="panel">
+<section class="auth-layout">
+
+  <!-- LEFT: HERO & ACCOUNT PERKS -->
+  <div class="auth-intro">
+
+    <div class="auth-badge anim-enter">
+      <span class="auth-badge-dot"></span>
+      JOIN CAMPUSCARE
+    </div>
+
+    <h1 class="anim-enter anim-delay-1">
+      Your campus workspace, <span class="text-gradient">built for action.</span>
+    </h1>
+
+    <p class="anim-enter anim-delay-2">
+      Create an account to submit, manage, and track campus maintenance requests with real-time updates and photo verification.
+    </p>
+
+    <div class="auth-bento-grid anim-enter anim-delay-3">
+      <div class="auth-bento-item">
+        <div class="auth-bento-icon">🎓</div>
+        <div>
+          <strong>Requester Account</strong>
+          <span>Report room or equipment issues & rate completed repairs.</span>
+        </div>
+      </div>
+
+      <div class="auth-bento-item">
+        <div class="auth-bento-icon">🛠️</div>
+        <div>
+          <strong>Maintenance Staff</strong>
+          <span>Manage tickets, update status & upload repair evidence.</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT: GLASSMORPHIC REGISTER CARD -->
+  <div class="panel auth-panel anim-enter anim-delay-2">
 
     <div class="eyebrow">GET STARTED</div>
 
-    <h1>Create an account</h1>
+    <h2>Create an account</h2>
 
     <p class="muted">
-      Create an account to submit, manage, and track
-      campus maintenance requests.
+      Set up your Requester or Maintenance Staff profile in seconds.
     </p>
 
     <% if (error) { %>
-      <div class="alert error">
+      <div class="alert error" role="alert">
         <%= error %>
       </div>
     <% } %>
@@ -50,7 +86,6 @@
 
       <label for="role">
         Account type
-
         <select
           id="role"
           name="role"
@@ -74,22 +109,30 @@
           >
             Maintenance Staff
           </option>
-
         </select>
       </label>
 
       <label for="password">
         Password
-
-        <input
-          type="password"
-          id="password"
-          name="password"
-          placeholder="Create a password"
-          minlength="8"
-          autocomplete="new-password"
-          required
-        >
+        <div class="password-field-wrap">
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Create a password"
+            minlength="8"
+            autocomplete="new-password"
+            required
+          >
+          <button
+            type="button"
+            class="password-toggle"
+            id="toggleRegisterPassword"
+            aria-label="Show or hide password"
+          >
+            Show
+          </button>
+        </div>
 
         <small>
           At least 8 characters.
@@ -97,10 +140,10 @@
       </label>
 
       <button
-        class="button button-primary"
+        class="button button-primary button-full"
         type="submit"
       >
-        Create account
+        Create account →
       </button>
 
     </form>
@@ -111,6 +154,22 @@
     </p>
 
   </div>
+
 </section>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const passwordInput = document.getElementById("password");
+    const toggleBtn = document.getElementById("toggleRegisterPassword");
+
+    if (toggleBtn && passwordInput) {
+      toggleBtn.addEventListener("click", function () {
+        const isPassword = passwordInput.type === "password";
+        passwordInput.type = isPassword ? "text" : "password";
+        toggleBtn.textContent = isPassword ? "Hide" : "Show";
+      });
+    }
+  });
+</script>
 
 <%- include("partials/footer") %>

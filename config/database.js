@@ -3,7 +3,10 @@ const Database = require("better-sqlite3");
 const path = require("path");
 const bcrypt = require("bcryptjs");
 
-const db = new Database(path.join(__dirname, "..", "campuscare.sqlite"));
+const db = new Database(
+  path.join(__dirname, "..", "campuscare.sqlite")
+);
+
 db.pragma("journal_mode = WAL");
 db.pragma("foreign_keys = ON");
 
@@ -13,7 +16,9 @@ db.exec(`
     name TEXT NOT NULL,
     email TEXT NOT NULL UNIQUE COLLATE NOCASE,
     password_hash TEXT NOT NULL,
-    role TEXT NOT NULL CHECK (role IN ('student', 'faculty', 'staff', 'admin')),
+    role TEXT NOT NULL CHECK (
+      role IN ('student', 'faculty', 'staff', 'admin')
+    ),
     profile_photo TEXT,
     phone TEXT,
     department TEXT,
@@ -29,6 +34,7 @@ db.exec(`
     priority TEXT NOT NULL DEFAULT 'Normal',
     description TEXT NOT NULL,
     photo_path TEXT,
+    completion_photo_path TEXT,
     status TEXT NOT NULL DEFAULT 'Pending'
       CHECK (status IN ('Pending', 'In Progress', 'Completed')),
     assigned_to INTEGER,
@@ -52,12 +58,15 @@ db.exec(`
   );
 `);
 
-// Migration for existing databases
+// Safely add missing columns to existing databases.
 function addColumnIfMissing(table, column, definition) {
   const columns = db.pragma(`table_info(${table})`);
 
   if (!columns.some(col => col.name === column)) {
-    db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+    db.exec(`
+      ALTER TABLE ${table}
+      ADD COLUMN ${column} ${definition}
+    `);
   }
 }
 
@@ -66,8 +75,9 @@ addColumnIfMissing("users", "phone", "TEXT");
 addColumnIfMissing("users", "department", "TEXT");
 
 addColumnIfMissing("requests", "photo_path", "TEXT");
+addColumnIfMissing("requests", "completion_photo_path", "TEXT");
 
-// Default accounts
+// Default accounts. Existing accounts are not overwritten.
 const seedUsers = [
   {
     name: "Campus Administrator",
@@ -97,7 +107,7 @@ const seedUsers = [
 
 const insertUser = db.prepare(`
   INSERT OR IGNORE INTO users
-  (name, email, password_hash, role)
+    (name, email, password_hash, role)
   VALUES (?, ?, ?, ?)
 `);
 
