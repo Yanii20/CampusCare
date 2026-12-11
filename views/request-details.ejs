@@ -1,82 +1,88 @@
 
-<%- include("partials/header") %>
+<%- include("partials/header", { title, user, flash }) %>
 
-<main class="page-content">
+<main class="page-content cc-request-page">
 
   <!-- PAGE HEADER -->
-  <div class="page-heading">
+  <div class="cc-details-topbar">
+    <a
+      href="<%= user.role === 'admin' || user.role === 'staff' ? '/requests/manage' : '/requests/mine' %>"
+      class="cc-back-link"
+    >
+      ← Back to <%= user.role === "admin" || user.role === "staff" ? "Manage Requests" : "My Requests" %>
+    </a>
+
+    <span class="cc-request-reference">REQUEST #<%= request.id %></span>
+  </div>
+
+  <div class="cc-details-heading">
     <div>
       <p class="eyebrow">MAINTENANCE REQUEST</p>
-      <h1>Request #<%= request.id %></h1>
-      <p>View the details and progress of this maintenance request.</p>
+      <h1><%= request.title %></h1>
+      <p class="muted-text">
+        Review the submitted issue, maintenance progress, and completion evidence.
+      </p>
     </div>
 
-    <div>
-      <% if (user.role === "admin" || user.role === "staff") { %>
-        <a href="/requests/manage" class="button button-secondary">
-          Back to Requests
-        </a>
-      <% } else { %>
-        <a href="/requests/mine" class="button button-secondary">
-          Back to My Requests
-        </a>
-      <% } %>
-    </div>
+    <span class="cc-status-pill cc-status-<%= request.status.toLowerCase().replace(/\s+/g, '-') %>">
+      <%= request.status %>
+    </span>
   </div>
 
   <!-- REQUEST INFORMATION -->
-  <section class="panel">
+  <section class="panel cc-details-card">
 
-    <div class="section-heading">
+    <div class="cc-card-heading">
       <div>
         <h2>Request Information</h2>
-        <p>Details submitted by the requester.</p>
+        <p class="muted-text">Details provided by the requester.</p>
       </div>
-
-      <span class="status-badge status-<%= request.status.toLowerCase().replace(/\s+/g, '-') %>">
-        <%= request.status %>
-      </span>
+      <span class="cc-card-icon">▤</span>
     </div>
 
-    <div class="request-details-content">
+    <div class="cc-request-details-grid">
 
-      <div class="detail-item">
-        <small>Request Title</small>
+      <div class="cc-detail-item">
+        <span>Request Title</span>
         <strong><%= request.title %></strong>
       </div>
 
-      <div class="detail-item">
-        <small>Category</small>
+      <div class="cc-detail-item">
+        <span>Category</span>
         <strong><%= request.category %></strong>
       </div>
 
-      <div class="detail-item">
-        <small>Location</small>
+      <div class="cc-detail-item">
+        <span>Location</span>
         <strong><%= request.location %></strong>
       </div>
 
-      <div class="detail-item">
-        <small>Priority</small>
-        <strong><%= request.priority %></strong>
+      <div class="cc-detail-item">
+        <span>Priority</span>
+        <strong>
+          <span class="cc-priority-pill cc-priority-<%= String(request.priority).toLowerCase() %>">
+            <%= request.priority %>
+          </span>
+        </strong>
       </div>
 
-      <div class="detail-item">
-        <small>Requester</small>
-        <strong><%= request.requester_name %></strong>
+      <div class="cc-detail-item">
+        <span>Requester</span>
+        <strong><%= request.requester_name || "Not available" %></strong>
       </div>
 
-      <div class="detail-item">
-        <small>Requester Email</small>
-        <strong><%= request.requester_email %></strong>
+      <div class="cc-detail-item">
+        <span>Requester Email</span>
+        <strong><%= request.requester_email || "Not available" %></strong>
       </div>
 
-      <div class="detail-item">
-        <small>Assigned Staff</small>
+      <div class="cc-detail-item">
+        <span>Assigned Staff</span>
         <strong><%= request.assigned_name || "Not yet assigned" %></strong>
       </div>
 
-      <div class="detail-item">
-        <small>Date Submitted</small>
+      <div class="cc-detail-item">
+        <span>Date Submitted</span>
         <strong>
           <%= request.created_at
             ? new Date(request.created_at).toLocaleString()
@@ -84,8 +90,8 @@
         </strong>
       </div>
 
-      <div class="detail-item">
-        <small>Last Updated</small>
+      <div class="cc-detail-item">
+        <span>Last Updated</span>
         <strong>
           <%= request.updated_at
             ? new Date(request.updated_at).toLocaleString()
@@ -95,88 +101,324 @@
 
     </div>
 
-    <div class="request-description">
-      <h3>Description</h3>
+    <div class="cc-request-description">
+      <h3>Issue Description</h3>
       <p><%= request.description %></p>
     </div>
 
-    <!-- ATTACHED REQUEST PHOTO -->
-    <% if (request.photo_path) { %>
-      <div class="request-photo-section">
-        <h3>Attached Photo</h3>
+  </section>
 
-        <a href="<%= request.photo_path %>" target="_blank" rel="noopener">
-          <img
-            src="<%= request.photo_path %>"
-            alt="Maintenance request attachment"
-            class="request-photo"
-          >
-        </a>
+  <!-- ORIGINAL REQUEST PHOTO -->
+  <section class="panel cc-details-card">
+
+    <div class="cc-card-heading">
+      <div>
+        <h2>Submitted Photo</h2>
+        <p class="muted-text">
+          The photo attached by the requester when reporting the issue.
+        </p>
       </div>
+      <span class="cc-card-icon">▧</span>
+    </div>
+
+    <% if (request.photo_path) { %>
+
+      <a
+        href="<%= request.photo_path %>"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="cc-evidence-link"
+      >
+        <img
+          src="<%= request.photo_path %>"
+          alt="Original maintenance request"
+          class="cc-evidence-image"
+        >
+        <span>Click to view full image ↗</span>
+      </a>
+
+    <% } else { %>
+
+      <div class="cc-no-evidence">
+        <span class="cc-no-evidence-icon">▧</span>
+        <div>
+          <strong>No submitted photo</strong>
+          <p>The requester did not attach an image to this report.</p>
+        </div>
+      </div>
+
     <% } %>
 
   </section>
 
-  <!-- STAFF / ADMIN STATUS INFORMATION -->
+  <!-- STAFF / ADMIN MAINTENANCE UPDATE -->
   <% if (user.role === "admin" || user.role === "staff") { %>
-    <section class="panel">
-      <h2>Request Progress</h2>
 
-      <p>
-        Current status:
-        <strong><%= request.status %></strong>
-      </p>
+    <section class="panel cc-maintenance-update-card">
 
-      <p>
-        Assigned staff:
-        <strong><%= request.assigned_name || "Not yet assigned" %></strong>
-      </p>
+      <div class="cc-card-heading">
+        <div>
+          <p class="eyebrow">STAFF WORKSPACE</p>
+          <h2>Update Maintenance Progress</h2>
+          <p class="muted-text">
+            Update the request status and upload a photo showing the completed maintenance work.
+          </p>
+        </div>
+        <span class="cc-card-icon">⚙</span>
+      </div>
 
-      <a href="/requests/manage" class="button button-primary">
-        Manage Requests
-      </a>
+      <form
+        action="/requests/<%= request.id %>/update"
+        method="POST"
+        enctype="multipart/form-data"
+        class="cc-maintenance-form"
+        id="maintenanceUpdateForm"
+        data-has-completion-photo="<%= request.completion_photo_path ? 'true' : 'false' %>"
+      >
+
+        <input type="hidden" name="return_to" value="details">
+
+        <div class="cc-maintenance-fields">
+
+          <div class="cc-form-field">
+            <label for="maintenanceStatus">Request Status</label>
+
+            <select id="maintenanceStatus" name="status" required>
+              <% ["Pending", "In Progress", "Completed"].forEach(s => { %>
+                <option
+                  value="<%= s %>"
+                  <%= request.status === s ? "selected" : "" %>
+                >
+                  <%= s %>
+                </option>
+              <% }) %>
+            </select>
+          </div>
+
+          <div class="cc-form-field">
+            <label for="assignedStaff">Assign Maintenance Staff</label>
+
+            <select id="assignedStaff" name="assigned_to">
+              <option value="">Unassigned</option>
+
+              <% (staff || []).forEach(s => { %>
+                <option
+                  value="<%= s.id %>"
+                  <%= Number(request.assigned_to) === Number(s.id) ? "selected" : "" %>
+                >
+                  <%= s.name %>
+                </option>
+              <% }) %>
+            </select>
+          </div>
+
+        </div>
+
+        <!-- COMPLETION PHOTO UPLOAD -->
+        <div class="cc-completion-upload-area">
+
+          <div class="cc-upload-title">
+            <div>
+              <h3>Completion Photo</h3>
+              <p>
+                Upload a photo showing the repair or maintenance work after it has been completed.
+              </p>
+            </div>
+
+            <% if (request.completion_photo_path) { %>
+              <span class="cc-upload-saved">Photo uploaded</span>
+            <% } else { %>
+              <span class="cc-upload-needed">Evidence needed</span>
+            <% } %>
+          </div>
+
+          <% if (request.completion_photo_path) { %>
+
+            <div class="cc-existing-completion">
+
+              <img
+                src="<%= request.completion_photo_path %>"
+                alt="Existing maintenance completion evidence"
+              >
+
+              <div>
+                <strong>Current completion photo</strong>
+
+                <a
+                  href="<%= request.completion_photo_path %>"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  View full photo ↗
+                </a>
+
+                <small>
+                  You can upload another photo to replace this one.
+                </small>
+              </div>
+
+            </div>
+
+          <% } %>
+
+          <label class="cc-upload-dropzone" for="completionPhotoInput">
+
+            <input
+              type="file"
+              id="completionPhotoInput"
+              name="completion_photo"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              capture="environment"
+            >
+
+            <span class="cc-upload-icon">＋</span>
+
+            <strong id="completionUploadText">
+              Choose or upload completion photo
+            </strong>
+
+            <span>
+              Click here to browse your device or take a photo on a supported mobile device.
+            </span>
+
+            <small>JPG, PNG, WEBP, or GIF · Maximum 5 MB</small>
+
+          </label>
+
+          <div class="cc-upload-preview" id="completionPreview" hidden>
+
+            <img
+              id="completionPreviewImage"
+              src=""
+              alt="Selected completion photo preview"
+            >
+
+            <div>
+              <strong id="completionFileName">Selected photo</strong>
+
+              <button
+                type="button"
+                id="removeCompletionPhoto"
+                class="cc-remove-photo"
+              >
+                Remove photo
+              </button>
+            </div>
+
+          </div>
+
+          <p class="cc-upload-note" id="completionUploadNote">
+            <% if (request.completion_photo_path) { %>
+              An existing completion photo is already saved. Upload a new one only if you want to replace it.
+            <% } else { %>
+              A completion photo is required before you can mark this request as Completed.
+            <% } %>
+          </p>
+
+        </div>
+
+        <!-- FORM ACTIONS -->
+        <div class="cc-maintenance-form-actions">
+
+          <a href="/requests/manage" class="button button-secondary">
+            Cancel
+          </a>
+
+          <button type="submit" class="button button-primary">
+            Save Maintenance Update
+          </button>
+
+        </div>
+
+      </form>
+
     </section>
+
   <% } %>
 
-  <!-- STAFF RATING -->
-  <section class="cc-rating-section">
+  <!-- COMPLETION PHOTO FOR REQUESTERS -->
+  <% if (request.completion_photo_path && user.role !== "admin" && user.role !== "staff") { %>
 
-    <h3>Service Rating</h3>
-    <p>Rate the maintenance service provided for this request.</p>
+    <section class="panel cc-details-card">
 
-    <!-- SHOW EXISTING RATING -->
+      <div class="cc-card-heading">
+        <div>
+          <h2>Maintenance Completion Evidence</h2>
+          <p class="muted-text">
+            Photo uploaded by the maintenance staff after completing the work.
+          </p>
+        </div>
+
+        <span class="cc-upload-saved">Completed</span>
+      </div>
+
+      <a
+        href="<%= request.completion_photo_path %>"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="cc-evidence-link"
+      >
+        <img
+          src="<%= request.completion_photo_path %>"
+          alt="Maintenance completion evidence"
+          class="cc-evidence-image"
+        >
+        <span>Click to view full image ↗</span>
+      </a>
+
+    </section>
+
+  <% } %>
+
+  <!-- SERVICE RATING -->
+  <section class="panel cc-rating-section">
+
+    <div class="cc-card-heading">
+      <div>
+        <h2>Service Rating</h2>
+        <p class="muted-text">
+          Feedback about the maintenance service.
+        </p>
+      </div>
+      <span class="cc-card-icon">★</span>
+    </div>
+
     <% if (request.requester_rating) { %>
 
       <div class="cc-rating-display">
-        <% for (let star = 1; star <= 5; star++) { %>
-          <span class="<%= star <= request.requester_rating ? 'cc-star-filled' : 'cc-star-empty' %>">
-            ★
-          </span>
-        <% } %>
 
-        <strong>
-          <%= request.requester_rating %> / 5
-        </strong>
+        <div class="cc-rating-stars">
+          <% for (let star = 1; star <= 5; star++) { %>
+            <span class="<%= star <= request.requester_rating ? 'cc-star-filled' : 'cc-star-empty' %>">★</span>
+          <% } %>
+        </div>
+
+        <strong><%= request.requester_rating %> / 5</strong>
+
       </div>
 
       <% if (request.rating_feedback) { %>
+
         <div class="cc-rating-feedback">
-          <small>Requester Feedback</small>
+          <span>Requester Feedback</span>
           <p><%= request.rating_feedback %></p>
         </div>
+
       <% } %>
 
-      <p class="muted-text">
-        Thank you! Your rating has already been submitted.
-      </p>
+      <% if (isOwner) { %>
+        <p class="muted-text cc-rating-thanks">
+          Thank you! Your rating has already been submitted.
+        </p>
+      <% } %>
 
-    <!-- SHOW RATING FORM -->
     <% } else if (canRate) { %>
 
       <form
         action="/requests/<%= request.id %>/rate"
         method="POST"
         id="ratingForm"
+        class="cc-rating-form"
       >
 
         <label>How would you rate the service?</label>
@@ -184,15 +426,15 @@
         <div class="cc-star-picker" id="starPicker">
 
           <% for (let star = 1; star <= 5; star++) { %>
+
             <button
               type="button"
               class="cc-star-button"
               data-rating="<%= star %>"
               aria-label="Rate <%= star %> out of 5"
               aria-pressed="false"
-            >
-              ★
-            </button>
+            >★</button>
+
           <% } %>
 
         </div>
@@ -214,9 +456,9 @@
           <textarea
             id="feedback"
             name="feedback"
-            rows="4"
+            rows="3"
             maxlength="1000"
-            placeholder="Share your experience with the maintenance service..."
+            placeholder="Tell us about your experience..."
           ></textarea>
         </div>
 
@@ -231,20 +473,18 @@
 
       </form>
 
-    <!-- REQUEST NOT COMPLETED -->
     <% } else if (isOwner && request.status !== "Completed") { %>
 
-      <p>
-        You can submit your rating once this maintenance request has been completed.
-      </p>
-
-      <span class="status-badge">
-        Waiting for Completion
-      </span>
+      <div class="cc-rating-waiting">
+        <strong>Rating will be available after completion</strong>
+        <p class="muted-text">
+          Once maintenance staff complete your request, you can rate the service here.
+        </p>
+      </div>
 
     <% } else { %>
 
-      <p>
+      <p class="muted-text">
         No rating has been submitted for this request yet.
       </p>
 
@@ -252,76 +492,230 @@
 
   </section>
 
-  <!-- REQUEST TIMELINE / HELP -->
-  <section class="panel">
-    <h2>Request Status Guide</h2>
+  <!-- STATUS GUIDE -->
+  <section class="cc-status-guide-panel">
 
-    <div class="status-guide">
-      <p>
-        <strong>Pending</strong> – Your request has been received and is waiting for action.
-      </p>
+    <h2>Understanding Request Status</h2>
 
-      <p>
-        <strong>In Progress</strong> – Maintenance staff are currently working on your request.
-      </p>
+    <div class="cc-status-guide">
 
-      <p>
-        <strong>Completed</strong> – The maintenance request has been finished.
-      </p>
+      <div>
+        <span class="cc-status-dot cc-dot-pending"></span>
+        <strong>Pending</strong>
+        <p>Your request has been received and is waiting for action.</p>
+      </div>
+
+      <div>
+        <span class="cc-status-dot cc-dot-progress"></span>
+        <strong>In Progress</strong>
+        <p>Maintenance staff are working on your request.</p>
+      </div>
+
+      <div>
+        <span class="cc-status-dot cc-dot-completed"></span>
+        <strong>Completed</strong>
+        <p>The maintenance work has been finished.</p>
+      </div>
+
     </div>
+
   </section>
 
 </main>
 
-<!-- STAR RATING SCRIPT -->
 <script>
-  document.addEventListener("DOMContentLoaded", function () {
-    const picker = document.getElementById("starPicker");
+document.addEventListener("DOMContentLoaded", function () {
 
-    if (!picker) return;
+  // ==========================================
+  // COMPLETION PHOTO PREVIEW AND VALIDATION
+  // ==========================================
 
-    const stars = picker.querySelectorAll(".cc-star-button");
-    const ratingInput = document.getElementById("ratingValue");
-    const ratingLabel = document.getElementById("ratingLabel");
-    const submitButton = document.getElementById("submitRating");
-    const ratingForm = document.getElementById("ratingForm");
+  const photoInput = document.getElementById("completionPhotoInput");
+  const preview = document.getElementById("completionPreview");
+  const previewImage = document.getElementById("completionPreviewImage");
+  const fileName = document.getElementById("completionFileName");
+  const uploadText = document.getElementById("completionUploadText");
+  const removeButton = document.getElementById("removeCompletionPhoto");
+  const maintenanceForm = document.getElementById("maintenanceUpdateForm");
+  const statusSelect = document.getElementById("maintenanceStatus");
 
-    const labels = {
-      1: "Poor",
-      2: "Fair",
-      3: "Good",
-      4: "Very Good",
-      5: "Excellent"
-    };
+  // Safely check whether an existing completion photo is saved.
+  const hasExistingPhoto = maintenanceForm
+    ? maintenanceForm.dataset.hasCompletionPhoto === "true"
+    : false;
 
-    function selectRating(value) {
-      ratingInput.value = value;
-      ratingLabel.textContent = labels[value] + " - " + value + " out of 5";
+  let previewUrl = null;
 
-      stars.forEach(function (star) {
-        const starValue = Number(star.dataset.rating);
-        const selected = starValue <= value;
+  if (photoInput) {
 
-        star.classList.toggle("selected", selected);
-        star.setAttribute("aria-pressed", String(starValue === value));
-      });
+    photoInput.addEventListener("change", function () {
 
-      submitButton.disabled = false;
-    }
+      const file = photoInput.files[0];
+
+      if (!file) return;
+
+      const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+        "image/gif"
+      ];
+
+      if (!allowedTypes.includes(file.type)) {
+        alert("Please choose a JPG, PNG, WEBP, or GIF image.");
+        photoInput.value = "";
+        return;
+      }
+
+      if (file.size > 5 * 1024 * 1024) {
+        alert("The image must be 5 MB or smaller.");
+        photoInput.value = "";
+        return;
+      }
+
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+      }
+
+      previewUrl = URL.createObjectURL(file);
+
+      previewImage.src = previewUrl;
+      fileName.textContent = file.name;
+      uploadText.textContent = "Photo selected";
+
+      preview.hidden = false;
+
+    });
+
+  }
+
+  // Remove newly selected photo from the form.
+  if (removeButton) {
+
+    removeButton.addEventListener("click", function () {
+
+      photoInput.value = "";
+      preview.hidden = true;
+      previewImage.src = "";
+
+      uploadText.textContent = "Choose or upload completion photo";
+
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+      }
+
+    });
+
+  }
+
+  // Require completion evidence when selecting Completed.
+  if (maintenanceForm && statusSelect) {
+
+    maintenanceForm.addEventListener("submit", function (event) {
+
+      const hasNewPhoto =
+        photoInput &&
+        photoInput.files &&
+        photoInput.files.length > 0;
+
+      if (
+        statusSelect.value === "Completed" &&
+        !hasNewPhoto &&
+        !hasExistingPhoto
+      ) {
+
+        event.preventDefault();
+
+        alert(
+          "Please upload a completion photo before marking this request as Completed."
+        );
+
+        if (photoInput) {
+          photoInput.focus();
+        }
+
+      }
+
+    });
+
+  }
+
+  // ==========================================
+  // REQUESTER STAR RATING
+  // ==========================================
+
+  const picker = document.getElementById("starPicker");
+
+  if (!picker) return;
+
+  const stars = picker.querySelectorAll(".cc-star-button");
+  const ratingInput = document.getElementById("ratingValue");
+  const ratingLabel = document.getElementById("ratingLabel");
+  const submitButton = document.getElementById("submitRating");
+  const ratingForm = document.getElementById("ratingForm");
+
+  const labels = {
+    1: "Poor",
+    2: "Fair",
+    3: "Good",
+    4: "Very Good",
+    5: "Excellent"
+  };
+
+  function selectRating(value) {
+
+    ratingInput.value = value;
+
+    ratingLabel.textContent =
+      labels[value] + " · " + value + " out of 5";
 
     stars.forEach(function (star) {
-      star.addEventListener("click", function () {
-        selectRating(Number(star.dataset.rating));
-      });
+
+      const starValue = Number(star.dataset.rating);
+      const selected = starValue <= value;
+
+      star.classList.toggle("selected", selected);
+
+      star.setAttribute(
+        "aria-pressed",
+        String(starValue === value)
+      );
+
     });
 
-    ratingForm.addEventListener("submit", function (event) {
-      if (!ratingInput.value) {
-        event.preventDefault();
-        ratingLabel.textContent = "Please select a rating first.";
-      }
+    submitButton.disabled = false;
+
+  }
+
+  stars.forEach(function (star) {
+
+    star.addEventListener("click", function () {
+
+      selectRating(Number(star.dataset.rating));
+
     });
+
   });
+
+  if (ratingForm) {
+
+    ratingForm.addEventListener("submit", function (event) {
+
+      if (!ratingInput.value) {
+
+        event.preventDefault();
+
+        ratingLabel.textContent =
+          "Please select a rating first.";
+
+      }
+
+    });
+
+  }
+
+});
 </script>
 
 <%- include("partials/footer") %>

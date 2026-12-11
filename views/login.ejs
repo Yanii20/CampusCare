@@ -1,38 +1,61 @@
-
 <%- include("partials/header", { title, user: null, flash }) %>
 
 <section class="auth-layout">
 
+  <!-- LEFT: HERO & BENTO FEATURE HIGHLIGHTS -->
   <div class="auth-intro">
 
-    <div class="eyebrow">
+    <div class="auth-badge anim-enter">
+      <span class="auth-badge-dot"></span>
       CAMPUS FACILITIES • SERVICE PORTAL
     </div>
 
-    <h1>
-      A better campus starts with taking care of it.
+    <h1 class="anim-enter anim-delay-1">
+      A better campus starts with <span class="text-gradient">taking care of it.</span>
     </h1>
 
-    <p>
-      Report facility issues, follow progress, and help
-      keep your campus safe and functional.
+    <p class="anim-enter anim-delay-2">
+      Report facility issues, follow live repair progress, and help keep your campus safe and functional.
     </p>
 
-    <div class="feature-line">
-      ✓ Report problems in one place
-    </div>
+    <div class="auth-bento-grid anim-enter anim-delay-3">
+      <div class="auth-bento-item">
+        <div class="auth-bento-icon">⚡</div>
+        <div>
+          <strong>One-Place Reporting</strong>
+          <span>Submit facility issues with photos in seconds.</span>
+        </div>
+      </div>
 
-    <div class="feature-line">
-      ✓ Track request progress
-    </div>
+      <div class="auth-bento-item">
+        <div class="auth-bento-icon">📡</div>
+        <div>
+          <strong>Live Progress</strong>
+          <span>Track every request from Pending to Completed.</span>
+        </div>
+      </div>
 
-    <div class="feature-line">
-      ✓ Keep campus maintenance organized
+      <div class="auth-bento-item">
+        <div class="auth-bento-icon">📸</div>
+        <div>
+          <strong>Completion Proof</strong>
+          <span>See verified repair photos uploaded by staff.</span>
+        </div>
+      </div>
+
+      <div class="auth-bento-item">
+        <div class="auth-bento-icon">🗂️</div>
+        <div>
+          <strong>Stay Organized</strong>
+          <span>Keep campus maintenance streamlined & transparent.</span>
+        </div>
+      </div>
     </div>
 
   </div>
 
-  <div class="panel auth-panel">
+  <!-- RIGHT: GLASSMORPHIC LOGIN CARD -->
+  <div class="panel auth-panel anim-enter anim-delay-2">
 
     <div class="eyebrow">WELCOME BACK</div>
 
@@ -43,7 +66,7 @@
     </p>
 
     <% if (error) { %>
-      <div class="alert error">
+      <div class="alert error" role="alert">
         <%= error %>
       </div>
     <% } %>
@@ -52,7 +75,6 @@
 
       <label for="email">
         Email address
-
         <input
           type="email"
           class="form-control"
@@ -67,23 +89,32 @@
 
       <label for="password">
         Password
-
-        <input
-          type="password"
-          class="form-control"
-          id="password"
-          name="password"
-          placeholder="Enter your password"
-          autocomplete="current-password"
-          required
-        >
+        <div class="password-field-wrap">
+          <input
+            type="password"
+            class="form-control"
+            id="password"
+            name="password"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            required
+          >
+          <button
+            type="button"
+            class="password-toggle"
+            id="toggleLoginPassword"
+            aria-label="Show or hide password"
+          >
+            Show
+          </button>
+        </div>
       </label>
 
       <button
         class="button button-primary button-full"
         type="submit"
       >
-        Sign in
+        Sign in →
       </button>
 
     </form>
@@ -98,5 +129,20 @@
   </div>
 
 </section>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const passwordInput = document.getElementById("password");
+    const toggleBtn = document.getElementById("toggleLoginPassword");
+
+    if (toggleBtn && passwordInput) {
+      toggleBtn.addEventListener("click", function () {
+        const isPassword = passwordInput.type === "password";
+        passwordInput.type = isPassword ? "text" : "password";
+        toggleBtn.textContent = isPassword ? "Hide" : "Show";
+      });
+    }
+  });
+</script>
 
 <%- include("partials/footer") %>

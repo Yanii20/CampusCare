@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= title %> | CampusCare</title>
 
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%2316325b' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='64' height='64' rx='14' fill='%23ffffff' stroke='none'/%3E%3Cpolygon points='32,8 50,15 32,22 14,15' fill='%2316325b' stroke='none'/%3E%3Cline x1='46' y1='17' x2='46' y2='25'/%3E%3Cpath d='M24 21v10M40 21v10'/%3E%3Cpath d='M32 23.5c-2.2 0-3.5 1.5-3.5 3.6V29h7v-1.9c0-2.1-1.3-3.6-3.5-3.6z' fill='%2316325b' stroke='none'/%3E%3Cpolyline points='11,36 17,29 24,29'/%3E%3Cpolyline points='53,36 47,29 40,29'/%3E%3Cpolyline points='20,37 32,29 44,37'/%3E%3Cline x1='14' y1='36' x2='14' y2='54'/%3E%3Cline x1='50' y1='36' x2='50' y2='54'/%3E%3Ccircle cx='32' cy='40' r='2.6'/%3E%3Cpath d='M27.5 54v-5.5a4.5 4.5 0 0 1 9 0V54'/%3E%3Cpath d='M23 52c-8-1-12-6-12-13 8 0 13 5 12 13z' fill='%23ffffff'/%3E%3Cpath d='M41.5 54v-7a4.5 4.5 0 0 1-2.2-6l2.4 2.4 2.2-.6.6-2.2-2.4-2.4a4.5 4.5 0 0 1 4.4 7.5V54' fill='%23ffffff'/%3E%3Cline x1='9' y1='54' x2='55' y2='54'/%3E%3C/svg%3E">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
   <link
-    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
     rel="stylesheet"
   >
 
@@ -20,7 +21,32 @@
 
 <aside class="topbar">
   <a class="brand" href="<%= user ? '/dashboard' : '/login' %>">
-    <span class="brand-mark">✳</span>
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 64 64" width="28" height="28" fill="none" stroke="#16325b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Graduation Cap -->
+        <polygon points="32,6 50,14 32,21 14,14" fill="#16325b" stroke="none"/>
+        <line x1="46" y1="16" x2="46" y2="25"/>
+        <!-- Tower & Bell -->
+        <path d="M24 20v11M40 20v11"/>
+        <path d="M32 23c-2.2 0-3.5 1.5-3.5 3.8V29h7v-2.2c0-2.3-1.3-3.8-3.5-3.8z" fill="#16325b" stroke="none"/>
+        <!-- Building Roof & Walls -->
+        <polyline points="11,36 17,29 24,29"/>
+        <polyline points="53,36 47,29 40,29"/>
+        <polyline points="20,37 32,29 44,37"/>
+        <line x1="14" y1="36" x2="14" y2="55"/>
+        <line x1="50" y1="36" x2="50" y2="55"/>
+        <circle cx="32" cy="40" r="2.8"/>
+        <!-- Arch Door -->
+        <path d="M27.5 55v-6a4.5 4.5 0 0 1 9 0v6"/>
+        <!-- Leaf (Left) -->
+        <path d="M23 53c-8-1-12-6-12-14 8 0 13 5 12 14z" fill="#ffffff"/>
+        <path d="M14 43l7 8"/>
+        <!-- Wrench (Right) -->
+        <path d="M41.5 55v-7.5a4.5 4.5 0 0 1-2.2-6.2l2.4 2.4 2.2-.6.6-2.2-2.4-2.4a4.5 4.5 0 0 1 4.4 7.7V55" fill="#ffffff"/>
+        <!-- Ground Line -->
+        <line x1="9" y1="55" x2="55" y2="55"/>
+      </svg>
+    </span>
     <span>
       CampusCare
       <small>MAINTENANCE PORTAL</small>
@@ -76,7 +102,7 @@
     </nav>
 
     <div class="sidebar-note">
-      <span aria-hidden="true">✳</span>
+      <span aria-hidden="true">✦</span>
       <h3>
         A better campus,<br>
         together.
@@ -88,7 +114,7 @@
       <% if (user.profile_photo) { %>
         <img
           src="<%= user.profile_photo %>"
-          alt="Profile photo"
+          alt="<%= user.name %>"
           class="avatar"
         >
       <% } else { %>
@@ -112,6 +138,11 @@
           ↪
         </button>
       </form>
+    </div>
+  <% } else { %>
+    <div style="display: flex; gap: 8px; align-items: center;">
+      <a href="/login" class="button button-ghost button-small">Log in</a>
+      <a href="/register" class="button button-primary button-small">Sign up</a>
     </div>
   <% } %>
 </aside>
@@ -137,3 +168,15 @@
       <%= flash.message %>
     </div>
   <% } %>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const currentPath = window.location.pathname;
+    document.querySelectorAll(".nav a").forEach(function (link) {
+      const href = link.getAttribute("href");
+      if (href === currentPath || (href !== "/dashboard" && currentPath.startsWith(href))) {
+        link.classList.add("active");
+      }
+    });
+  });
+</script>

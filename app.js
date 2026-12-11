@@ -14,6 +14,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 const PUBLIC_DIR = path.join(__dirname, "public");
+
 const PROFILE_UPLOAD_DIR = path.join(PUBLIC_DIR, "uploads", "profiles");
 const REQUEST_UPLOAD_DIR = path.join(PUBLIC_DIR, "uploads", "requests");
 
@@ -37,24 +38,61 @@ const ALLOWED_IMAGE_EXTENSIONS = new Set([
 fs.mkdirSync(PROFILE_UPLOAD_DIR, { recursive: true });
 fs.mkdirSync(REQUEST_UPLOAD_DIR, { recursive: true });
 
+
 // =====================================
-// DATABASE MIGRATION
-// Add completion photo support safely.
-// Existing request data is preserved.
+// DATABASE MIGRATIONS
 // =====================================
 
-const requestColumns = db.pragma("table_info(requests)");
+function ensureColumn(tableName, columnName, columnDefinition) {
+  const columns = db.pragma(`table_info(${tableName})`);
 
-if (
-  !requestColumns.some(
-    column => column.name === "completion_photo_path"
-  )
-) {
-  db.exec(`
-    ALTER TABLE requests
-    ADD COLUMN completion_photo_path TEXT
-  `);
+  const columnExists = columns.some(
+    column => column.name === columnName
+  );
+
+  if (!columnExists) {
+    db.exec(`
+      ALTER TABLE ${tableName}
+      ADD COLUMN ${columnName} ${columnDefinition}
+    `);
+  }
 }
+
+ensureColumn("users", "profile_photo", "TEXT");
+ensureColumn("users", "phone", "TEXT");
+ensureColumn("users", "department", "TEXT");
+
+ensureColumn("requests", "photo_path", "TEXT");
+ensureColumn("requests", "completion_photo_path", "TEXT");
+
+db.exec(`
+  CREATE TABLE IF NOT EXISTS ratings (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    request_id INTEGER NOT NULL UNIQUE,
+    user_id INTEGER NOT NULL,
+    staff_id INTEGER,
+    rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    feedback TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (request_id)
+      REFERENCES requests(id)
+      ON DELETE CASCADE,
+
+    FOREIGN KEY (user_id)
+      REFERENCES users(id)
+      ON DELETE CASCADE,
+
+    FOREIGN KEY (staff_id)
+      REFERENCES users(id)
+      ON DELETE SET NULL
+  )
+`);
+
+ensureColumn("ratings", "staff_id", "INTEGER");
+ensureColumn("ratings", "feedback", "TEXT");
+ensureColumn("ratings", "created_at", "DATETIME");
+
 
 // =====================================
 // IMAGE UPLOAD CONFIGURATION
@@ -70,9 +108,7 @@ function imageFileFilter(req, file, callback) {
 
   if (!validType || !validExtension) {
     return callback(
-      new Error(
-        "Please upload a JPG, PNG, WEBP, or GIF image."
-      )
+      new Error("Please upload a JPG, PNG, WEBP, or GIF image.")
     );
   }
 
@@ -90,10 +126,10 @@ function createImageStorage(destination) {
         file.originalname || ""
       ).toLowerCase();
 
-      callback(
-        null,
-        `${Date.now()}-${crypto.randomBytes(12).toString("hex")}${extension}`
-      );
+      const uniqueName =
+        `${Date.now()}-${crypto.randomBytes(12).toString("hex")}${extension}`;
+
+      callback(null, uniqueName);
     }
   });
 }
@@ -146,14 +182,17 @@ function uploadedPublicPath(file, folder) {
     : null;
 }
 
+
 // =====================================
 // EXPRESS CONFIGURATION
 // =====================================
 
 app.set("view engine", "ejs");
+
 app.set("views", path.join(__dirname, "views"));
 
 app.use(express.urlencoded({ extended: false }));
+
 app.use(express.static(PUBLIC_DIR));
 
 app.use(
@@ -168,10 +207,12 @@ app.use(
     cookie: {
       httpOnly: true,
       sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
       maxAge: 1000 * 60 * 60 * 4
     }
   })
 );
+
 
 // =====================================
 // GLOBAL VARIABLES
@@ -186,6 +227,7 @@ app.use((req, res, next) => {
 
   next();
 });
+
 
 // =====================================
 // AUTHENTICATION MIDDLEWARE
@@ -218,8 +260,7 @@ function requireRole(...roles) {
     if (!roles.includes(req.session.user.role)) {
       return res.status(403).render("error", {
         title: "Access denied",
-        message:
-          "You do not have permission to access this page."
+        message: "You do not have permission to access this page."
       });
     }
 
@@ -238,6 +279,7 @@ function renderError(res, status, title, message) {
   });
 }
 
+
 // =====================================
 // HOME
 // =====================================
@@ -247,6 +289,7 @@ app.get("/", (req, res) => {
     req.session.user ? "/dashboard" : "/login"
   );
 });
+
 
 // =====================================
 // LOGIN
@@ -277,9 +320,9 @@ app.post("/login", (req, res) => {
     });
   }
 
-  const account = db
-    .prepare("SELECT * FROM users WHERE email = ?")
-    .get(email);
+  const account = db.prepare(
+    "SELECT * FROM users WHERE email = ?"
+  ).get(email);
 
   if (
     !account ||
@@ -304,6 +347,7 @@ app.post("/login", (req, res) => {
   res.redirect("/dashboard");
 });
 
+
 // =====================================
 // LOGOUT
 // =====================================
@@ -313,6 +357,7 @@ app.post("/logout", requireLogin, (req, res) => {
     res.redirect("/login");
   });
 });
+
 
 // =====================================
 // USER PROFILE
@@ -358,11 +403,16 @@ app.post(
 
     const form = {
       name: String(req.body.name || "").trim(),
+
       email: String(req.body.email || "")
         .trim()
         .toLowerCase(),
+
       phone: String(req.body.phone || "").trim(),
-      department: String(req.body.department || "").trim()
+
+      department: String(
+        req.body.department || ""
+      ).trim()
     };
 
     const currentProfile = db.prepare(`
@@ -462,9 +512,7 @@ app.post(
       newPhotoPath &&
       currentProfile.profile_photo
     ) {
-      removePublicUpload(
-        currentProfile.profile_photo
-      );
+      removePublicUpload(currentProfile.profile_photo);
     }
 
     req.session.user = {
@@ -484,6 +532,7 @@ app.post(
     res.redirect("/profile");
   }
 );
+
 
 // =====================================
 // CHANGE PASSWORD
@@ -505,11 +554,11 @@ app.post(
       req.body.confirm_password || ""
     );
 
-    const account = db
-      .prepare(
-        "SELECT password_hash FROM users WHERE id = ?"
-      )
-      .get(req.session.user.id);
+    const account = db.prepare(`
+      SELECT password_hash
+      FROM users
+      WHERE id = ?
+    `).get(req.session.user.id);
 
     if (
       !account ||
@@ -529,8 +578,7 @@ app.post(
     if (newPassword.length < 8) {
       req.session.flash = {
         type: "error",
-        message:
-          "Your new password must be at least 8 characters long."
+        message: "Your new password must be at least 8 characters long."
       };
 
       return res.redirect("/profile");
@@ -545,10 +593,7 @@ app.post(
       return res.redirect("/profile");
     }
 
-    const passwordHash = bcrypt.hashSync(
-      newPassword,
-      12
-    );
+    const passwordHash = bcrypt.hashSync(newPassword, 12);
 
     db.prepare(`
       UPDATE users
@@ -565,31 +610,31 @@ app.post(
   }
 );
 
+
 // =====================================
 // DASHBOARD
 // =====================================
 
 app.get("/dashboard", requireLogin, (req, res) => {
-  const isAdmin =
-    req.session.user.role === "admin";
-
-  const isStaff =
-    req.session.user.role === "staff";
-
+  const isAdmin = req.session.user.role === "admin";
+  const isStaff = req.session.user.role === "staff";
   const canManage = isAdmin || isStaff;
   const userId = req.session.user.id;
 
   function countRequests(status = null) {
     if (canManage) {
       if (!status) {
-        return db.prepare(
-          "SELECT COUNT(*) AS n FROM requests"
-        ).get().n;
+        return db.prepare(`
+          SELECT COUNT(*) AS n
+          FROM requests
+        `).get().n;
       }
 
-      return db.prepare(
-        "SELECT COUNT(*) AS n FROM requests WHERE status = ?"
-      ).get(status).n;
+      return db.prepare(`
+        SELECT COUNT(*) AS n
+        FROM requests
+        WHERE status = ?
+      `).get(status).n;
     }
 
     if (!status) {
@@ -645,6 +690,7 @@ app.get("/dashboard", requireLogin, (req, res) => {
   });
 });
 
+
 // =====================================
 // REPORTS
 // =====================================
@@ -654,9 +700,10 @@ app.get(
   requireRole("admin", "staff"),
   (req, res) => {
     const counts = {
-      total: db.prepare(
-        "SELECT COUNT(*) AS n FROM requests"
-      ).get().n,
+      total: db.prepare(`
+        SELECT COUNT(*) AS n
+        FROM requests
+      `).get().n,
 
       pending: db.prepare(`
         SELECT COUNT(*) AS n
@@ -682,7 +729,8 @@ app.get(
         requests.*,
         users.name AS requester_name,
         ratings.rating AS requester_rating,
-        ratings.feedback AS rating_feedback
+        ratings.feedback AS rating_feedback,
+        ratings.created_at AS rating_created_at
       FROM requests
       JOIN users
         ON users.id = requests.user_id
@@ -699,9 +747,9 @@ app.get(
   }
 );
 
+
 // =====================================
 // CREATE MAINTENANCE REQUEST
-// Requester = student or faculty
 // =====================================
 
 app.get(
@@ -725,12 +773,8 @@ app.post(
       title: String(req.body.title || "").trim(),
       category: String(req.body.category || "").trim(),
       location: String(req.body.location || "").trim(),
-      priority: String(
-        req.body.priority || "Normal"
-      ),
-      description: String(
-        req.body.description || ""
-      ).trim()
+      priority: String(req.body.priority || "Normal"),
+      description: String(req.body.description || "").trim()
     };
 
     const categories = [
@@ -775,16 +819,12 @@ app.post(
 
       return res.status(400).render("new-request", {
         title: "New request",
-        error:
-          "Please check the field values and length limits.",
+        error: "Please check the field values and length limits.",
         form
       });
     }
 
-    const photoPath = uploadedPublicPath(
-      req.file,
-      "requests"
-    );
+    const photoPath = uploadedPublicPath(req.file, "requests");
 
     const result = db.prepare(`
       INSERT INTO requests (
@@ -810,13 +850,13 @@ app.post(
 
     req.session.flash = {
       type: "success",
-      message:
-        `Request #${result.lastInsertRowid} was submitted.`
+      message: `Request #${result.lastInsertRowid} was submitted.`
     };
 
     res.redirect("/requests/mine");
   }
 );
+
 
 // =====================================
 // MY REQUESTS
@@ -830,7 +870,8 @@ app.get(
       SELECT
         requests.*,
         ratings.rating AS requester_rating,
-        ratings.feedback AS rating_feedback
+        ratings.feedback AS rating_feedback,
+        ratings.created_at AS rating_created_at
       FROM requests
       LEFT JOIN ratings
         ON ratings.request_id = requests.id
@@ -844,6 +885,7 @@ app.get(
     });
   }
 );
+
 
 // =====================================
 // MANAGE MAINTENANCE REQUESTS
@@ -866,7 +908,8 @@ app.get(
         requests.*,
         users.name AS requester_name,
         ratings.rating AS requester_rating,
-        ratings.feedback AS rating_feedback
+        ratings.feedback AS rating_feedback,
+        ratings.created_at AS rating_created_at
       FROM requests
       JOIN users
         ON users.id = requests.user_id
@@ -897,13 +940,17 @@ app.get(
       title: "Manage requests",
       requests,
       staff,
-      selectedStatus: status
+      selectedStatus: allowedStatuses.includes(status)
+        ? status
+        : ""
     });
   }
 );
 
+
 // =====================================
 // REQUEST DETAILS
+// FIXED: PASS STAFF TO EJS
 // =====================================
 
 app.get(
@@ -956,7 +1003,7 @@ app.get(
     ].includes(req.session.user.role);
 
     const isOwner =
-      request.user_id === req.session.user.id;
+      Number(request.user_id) === Number(req.session.user.id);
 
     if (!canViewAll && !isOwner) {
       return renderError(
@@ -967,6 +1014,17 @@ app.get(
       );
     }
 
+    // FIX: Fetch staff members for the assignment dropdown
+    // inside request-details.ejs.
+    const staff = canViewAll
+      ? db.prepare(`
+          SELECT id, name
+          FROM users
+          WHERE role = 'staff'
+          ORDER BY name
+        `).all()
+      : [];
+
     const canRate =
       isOwner &&
       request.status === "Completed" &&
@@ -975,16 +1033,16 @@ app.get(
     res.render("request-details", {
       title: `Request #${request.id}`,
       request,
+      staff,
       canRate,
       isOwner
     });
   }
 );
 
+
 // =====================================
 // SUBMIT REQUEST RATING
-// Only the requester can rate their own
-// completed request, once.
 // =====================================
 
 app.post(
@@ -1026,7 +1084,7 @@ app.post(
       return res.redirect("/requests/mine");
     }
 
-    if (request.user_id !== req.session.user.id) {
+    if (Number(request.user_id) !== Number(req.session.user.id)) {
       return renderError(
         res,
         403,
@@ -1038,8 +1096,7 @@ app.post(
     if (request.status !== "Completed") {
       req.session.flash = {
         type: "error",
-        message:
-          "You can rate this request after it has been completed."
+        message: "You can rate this request after it has been completed."
       };
 
       return res.redirect(`/requests/${id}`);
@@ -1075,36 +1132,53 @@ app.post(
       return res.redirect(`/requests/${id}`);
     }
 
-    db.prepare(`
-      INSERT INTO ratings (
-        request_id,
-        user_id,
-        staff_id,
+    try {
+      db.prepare(`
+        INSERT INTO ratings (
+          request_id,
+          user_id,
+          staff_id,
+          rating,
+          feedback
+        )
+        VALUES (?, ?, ?, ?, ?)
+      `).run(
+        id,
+        req.session.user.id,
+        request.assigned_to || null,
         rating,
-        feedback
-      )
-      VALUES (?, ?, ?, ?, ?)
-    `).run(
-      id,
-      req.session.user.id,
-      request.assigned_to || null,
-      rating,
-      feedback || null
-    );
+        feedback || null
+      );
 
-    req.session.flash = {
-      type: "success",
-      message:
-        "Thank you for rating the maintenance service."
-    };
+      req.session.flash = {
+        type: "success",
+        message: "Thank you for rating the maintenance service."
+      };
 
-    res.redirect(`/requests/${id}`);
+      return res.redirect(`/requests/${id}`);
+
+    } catch (error) {
+      if (
+        error.code === "SQLITE_CONSTRAINT_UNIQUE" ||
+        error.code === "SQLITE_CONSTRAINT_PRIMARYKEY"
+      ) {
+        req.session.flash = {
+          type: "error",
+          message: "You have already rated this request."
+        };
+
+        return res.redirect(`/requests/${id}`);
+      }
+
+      throw error;
+    }
   }
 );
 
+
 // =====================================
-// UPDATE REQUEST STATUS + COMPLETION PHOTO
-// Staff/admin can upload proof of completed work.
+// UPDATE REQUEST STATUS
+// AND UPLOAD COMPLETION PHOTO
 // =====================================
 
 app.post(
@@ -1113,6 +1187,7 @@ app.post(
   requestUpload.single("completion_photo"),
   (req, res) => {
     const id = Number(req.params.id);
+
     const status = String(req.body.status || "");
 
     const allowedStatuses = [
@@ -1146,9 +1221,6 @@ app.post(
       return res.redirect("/requests/manage");
     }
 
-    // Preserve the existing assigned staff member
-    // unless a new assignment was submitted.
-
     let assignedTo =
       existingRequest.assigned_to || null;
 
@@ -1174,8 +1246,7 @@ app.post(
 
           req.session.flash = {
             type: "error",
-            message:
-              "Please choose a valid maintenance staff member."
+            message: "Please choose a valid maintenance staff member."
           };
 
           return res.redirect("/requests/manage");
@@ -1183,7 +1254,6 @@ app.post(
       }
     }
 
-    // Require a completion photo before completing.
     const hasExistingCompletionPhoto =
       Boolean(existingRequest.completion_photo_path);
 
@@ -1200,9 +1270,6 @@ app.post(
 
       return res.redirect("/requests/manage");
     }
-
-    // Save the newly uploaded completion photo separately
-    // from the original requester photo.
 
     const newCompletionPhoto = uploadedPublicPath(
       req.file,
@@ -1225,6 +1292,15 @@ app.post(
       id
     );
 
+    if (
+      newCompletionPhoto &&
+      existingRequest.completion_photo_path
+    ) {
+      removePublicUpload(
+        existingRequest.completion_photo_path
+      );
+    }
+
     req.session.flash = {
       type: "success",
       message:
@@ -1236,6 +1312,7 @@ app.post(
     res.redirect("/requests/manage");
   }
 );
+
 
 // =====================================
 // ADMIN USER MANAGEMENT
@@ -1263,17 +1340,23 @@ app.get(
   }
 );
 
+
 // =====================================
 // REGISTRATION PAGE
 // =====================================
 
 app.get("/register", (req, res) => {
+  if (req.session.user) {
+    return res.redirect("/dashboard");
+  }
+
   res.render("register", {
     title: "Create account",
     error: null,
     form: {}
   });
 });
+
 
 // =====================================
 // REGISTER REQUESTER OR STAFF
@@ -1288,11 +1371,9 @@ app.post("/register", (req, res) => {
       .toLowerCase(),
 
     password: String(req.body.password || ""),
+
     role: String(req.body.role || "")
   };
-
-  // Requester uses "student" internally.
-  // Maintenance Staff uses "staff".
 
   const allowedRoles = [
     "student",
@@ -1308,10 +1389,8 @@ app.post("/register", (req, res) => {
   ) {
     return res.status(400).render("register", {
       title: "Create account",
-
       error:
         "Enter a valid name and email, choose Requester or Maintenance Staff, and use a password of at least 8 characters.",
-
       form
     });
   }
@@ -1325,31 +1404,40 @@ app.post("/register", (req, res) => {
   if (existingUser) {
     return res.status(409).render("register", {
       title: "Create account",
-      error:
-        "An account with that email already exists.",
+      error: "An account with that email already exists.",
       form
     });
   }
 
-  const hash = bcrypt.hashSync(
-    form.password,
-    12
-  );
+  const hash = bcrypt.hashSync(form.password, 12);
 
-  db.prepare(`
-    INSERT INTO users (
-      name,
-      email,
-      password_hash,
-      role
-    )
-    VALUES (?, ?, ?, ?)
-  `).run(
-    form.name,
-    form.email,
-    hash,
-    form.role
-  );
+  try {
+    db.prepare(`
+      INSERT INTO users (
+        name,
+        email,
+        password_hash,
+        role
+      )
+      VALUES (?, ?, ?, ?)
+    `).run(
+      form.name,
+      form.email,
+      hash,
+      form.role
+    );
+
+  } catch (error) {
+    if (error.code === "SQLITE_CONSTRAINT_UNIQUE") {
+      return res.status(409).render("register", {
+        title: "Create account",
+        error: "An account with that email already exists.",
+        form
+      });
+    }
+
+    throw error;
+  }
 
   req.session.flash = {
     type: "success",
@@ -1359,34 +1447,42 @@ app.post("/register", (req, res) => {
   res.redirect("/login");
 });
 
+
 // =====================================
 // UPLOAD ERROR HANDLER
 // =====================================
 
 app.use((error, req, res, next) => {
-  if (
-    error instanceof multer.MulterError ||
-    error.message ===
-      "Please upload a JPG, PNG, WEBP, or GIF image."
-  ) {
-    req.session.flash = {
-      type: "error",
+  const isMulterError =
+    error instanceof multer.MulterError;
 
-      message:
-        error.code === "LIMIT_FILE_SIZE"
-          ? "The image must be 5 MB or smaller."
-          : (
-              error.message ||
-              "The image could not be uploaded."
-            )
-    };
+  const isImageTypeError =
+    error.message ===
+    "Please upload a JPG, PNG, WEBP, or GIF image.";
+
+  if (isMulterError || isImageTypeError) {
+    if (req.session) {
+      req.session.flash = {
+        type: "error",
+        message:
+          error.code === "LIMIT_FILE_SIZE"
+            ? "The image must be 5 MB or smaller."
+            : (
+                error.message ||
+                "The image could not be uploaded."
+              )
+      };
+    }
 
     let fallback = "/requests/new";
 
     if (req.path.startsWith("/profile")) {
       fallback = "/profile";
-    } else if (req.path.startsWith("/requests/") &&
-               req.path.endsWith("/update")) {
+
+    } else if (
+      req.path.startsWith("/requests/") &&
+      req.path.endsWith("/update")
+    ) {
       fallback = "/requests/manage";
     }
 
@@ -1396,6 +1492,7 @@ app.use((error, req, res, next) => {
   next(error);
 });
 
+
 // =====================================
 // PAGE NOT FOUND
 // =====================================
@@ -1403,10 +1500,10 @@ app.use((error, req, res, next) => {
 app.use((req, res) => {
   res.status(404).render("error", {
     title: "Page not found",
-    message:
-      "The page you requested does not exist."
+    message: "The page you requested does not exist."
   });
 });
+
 
 // =====================================
 // GENERAL ERROR HANDLER
@@ -1415,12 +1512,16 @@ app.use((req, res) => {
 app.use((error, req, res, next) => {
   console.error(error);
 
+  if (res.headersSent) {
+    return next(error);
+  }
+
   res.status(500).render("error", {
     title: "Something went wrong",
-    message:
-      "An unexpected error occurred. Please try again."
+    message: "An unexpected error occurred. Please try again."
   });
 });
+
 
 // =====================================
 // START SERVER
