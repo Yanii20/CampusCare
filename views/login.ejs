@@ -62,7 +62,7 @@
     <h2>Sign in to CampusCare</h2>
 
     <p class="muted">
-      Sign in using your Requester or Maintenance Staff account.
+      Sign in using your official <strong>@my.cspc.edu.ph</strong> account.
     </p>
 
     <% if (error) { %>
@@ -71,20 +71,23 @@
       </div>
     <% } %>
 
-    <form method="POST" action="/login" class="form-stack">
+    <form method="POST" action="/login" class="form-stack" id="loginForm" autocomplete="off">
 
       <label for="email">
-        Email address
+        CSPC Email address
         <input
           type="email"
           class="form-control"
           id="email"
           name="email"
           value=""
-          placeholder="Enter your email address"
-          autocomplete="username"
+          placeholder="username@my.cspc.edu.ph"
+          pattern="^[a-zA-Z0-9._%+-]+@my\.cspc\.edu\.ph$"
+          title="Please use your official @my.cspc.edu.ph school email address."
+          autocomplete="off"
           required
         >
+        <small>Only @my.cspc.edu.ph accounts are permitted.</small>
       </label>
 
       <label for="password">
@@ -95,8 +98,9 @@
             class="form-control"
             id="password"
             name="password"
+            value=""
             placeholder="Enter your password"
-            autocomplete="current-password"
+            autocomplete="new-password"
             required
           >
           <button
@@ -132,8 +136,13 @@
 
 <script>
   document.addEventListener("DOMContentLoaded", function () {
+    const loginForm = document.getElementById("loginForm");
     const passwordInput = document.getElementById("password");
     const toggleBtn = document.getElementById("toggleLoginPassword");
+
+    if (loginForm) {
+      loginForm.reset();
+    }
 
     if (toggleBtn && passwordInput) {
       toggleBtn.addEventListener("click", function () {

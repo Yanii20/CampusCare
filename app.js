@@ -1,4 +1,3 @@
-
 require("dotenv").config();
 
 const express = require("express");
@@ -35,6 +34,15 @@ const ALLOWED_IMAGE_EXTENSIONS = new Set([
   ".gif"
 ]);
 
+const VALID_SPECIALTIES = [
+  "Electrical",
+  "Plumbing",
+  "Furniture",
+  "Air Conditioning",
+  "Cleaning",
+  "Other"
+];
+
 fs.mkdirSync(PROFILE_UPLOAD_DIR, { recursive: true });
 fs.mkdirSync(REQUEST_UPLOAD_DIR, { recursive: true });
 
@@ -58,6 +66,7 @@ function ensureColumn(tableName, columnName, columnDefinition) {
   }
 }
 
+ensureColumn("users", "specialty", "TEXT");
 ensureColumn("users", "profile_photo", "TEXT");
 ensureColumn("users", "phone", "TEXT");
 ensureColumn("users", "department", "TEXT");
@@ -269,7 +278,7 @@ function requireRole(...roles) {
 }
 
 function validEmail(email) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  return /^[a-zA-Z0-9._%+-]+@my\.cspc\.edu\.ph$/i.test(String(email || "").trim());
 }
 
 function renderError(res, status, title, message) {
@@ -320,6 +329,13 @@ app.post("/login", (req, res) => {
     });
   }
 
+  if (!validEmail(email)) {
+    return res.status(400).render("login", {
+      title: "Sign in",
+      error: "Only official @my.cspc.edu.ph email addresses are allowed."
+    });
+  }
+
   const account = db.prepare(
     "SELECT * FROM users WHERE email = ?"
   ).get(email);
@@ -339,6 +355,7 @@ app.post("/login", (req, res) => {
     name: account.name,
     email: account.email,
     role: account.role,
+    specialty: account.specialty || null,
     profile_photo: account.profile_photo || null,
     phone: account.phone || "",
     department: account.department || ""
@@ -370,6 +387,7 @@ app.get("/profile", requireLogin, (req, res) => {
       name,
       email,
       role,
+      specialty,
       profile_photo,
       phone,
       department,
@@ -421,6 +439,7 @@ app.post(
         name,
         email,
         role,
+        specialty,
         profile_photo,
         phone,
         department,
@@ -456,7 +475,7 @@ app.post(
           ...form
         },
         error:
-          "Please enter a valid name and email. Phone and department must be within their length limits."
+          "Please enter a valid name and an official @my.cspc.edu.ph email address. Phone and department must be within their length limits."
       });
     }
 
@@ -612,29 +631,43 @@ app.post(
 
 
 // =====================================
-// DASHBOARD
+// DASHBOARD (FILTERED BY STAFF SPECIALTY)
 // =====================================
 
 app.get("/dashboard", requireLogin, (req, res) => {
   const isAdmin = req.session.user.role === "admin";
   const isStaff = req.session.user.role === "staff";
-  const canManage = isAdmin || isStaff;
   const userId = req.session.user.id;
+  const staffSpecialty = req.session.user.specialty;
 
   function countRequests(status = null) {
-    if (canManage) {
+    if (isAdmin) {
       if (!status) {
+        return db.prepare(`SELECT COUNT(*) AS n FROM requests`).get().n;
+      }
+      return db.prepare(`SELECT COUNT(*) AS n FROM requests WHERE status = ?`).get(status).n;
+    }
+
+    if (isStaff) {
+      if (staffSpecialty) {
+        if (!status) {
+          return db.prepare(`
+            SELECT COUNT(*) AS n
+            FROM requests
+            WHERE category = ? OR assigned_to = ?
+          `).get(staffSpecialty, userId).n;
+        }
         return db.prepare(`
           SELECT COUNT(*) AS n
           FROM requests
-        `).get().n;
+          WHERE (category = ? OR assigned_to = ?) AND status = ?
+        `).get(staffSpecialty, userId, status).n;
       }
 
-      return db.prepare(`
-        SELECT COUNT(*) AS n
-        FROM requests
-        WHERE status = ?
-      `).get(status).n;
+      if (!status) {
+        return db.prepare(`SELECT COUNT(*) AS n FROM requests`).get().n;
+      }
+      return db.prepare(`SELECT COUNT(*) AS n FROM requests WHERE status = ?`).get(status).n;
     }
 
     if (!status) {
@@ -659,29 +692,50 @@ app.get("/dashboard", requireLogin, (req, res) => {
     completed: countRequests("Completed")
   };
 
-  const recent = canManage
-    ? db.prepare(`
-        SELECT
-          requests.*,
-          users.name AS requester_name
-        FROM requests
-        JOIN users
-          ON users.id = requests.user_id
-        ORDER BY requests.created_at DESC
-        LIMIT 6
-      `).all()
-
-    : db.prepare(`
-        SELECT
-          requests.*,
-          users.name AS requester_name
-        FROM requests
-        JOIN users
-          ON users.id = requests.user_id
-        WHERE requests.user_id = ?
-        ORDER BY requests.created_at DESC
-        LIMIT 6
-      `).all(userId);
+  let recent;
+  if (isAdmin) {
+    recent = db.prepare(`
+      SELECT
+        requests.*,
+        users.name AS requester_name
+      FROM requests
+      JOIN users ON users.id = requests.user_id
+      ORDER BY requests.created_at DESC
+      LIMIT 6
+    `).all();
+  } else if (isStaff && staffSpecialty) {
+    recent = db.prepare(`
+      SELECT
+        requests.*,
+        users.name AS requester_name
+      FROM requests
+      JOIN users ON users.id = requests.user_id
+      WHERE requests.category = ? OR requests.assigned_to = ?
+      ORDER BY requests.created_at DESC
+      LIMIT 6
+    `).all(staffSpecialty, userId);
+  } else if (isStaff) {
+    recent = db.prepare(`
+      SELECT
+        requests.*,
+        users.name AS requester_name
+      FROM requests
+      JOIN users ON users.id = requests.user_id
+      ORDER BY requests.created_at DESC
+      LIMIT 6
+    `).all();
+  } else {
+    recent = db.prepare(`
+      SELECT
+        requests.*,
+        users.name AS requester_name
+      FROM requests
+      JOIN users ON users.id = requests.user_id
+      WHERE requests.user_id = ?
+      ORDER BY requests.created_at DESC
+      LIMIT 6
+    `).all(userId);
+  }
 
   res.render("dashboard", {
     title: "Dashboard",
@@ -699,29 +753,41 @@ app.get(
   "/reports",
   requireRole("admin", "staff"),
   (req, res) => {
+    const isStaff = req.session.user.role === "staff";
+    const staffSpecialty = req.session.user.specialty;
+    const userId = req.session.user.id;
+
+    const filterClause = (isStaff && staffSpecialty)
+      ? "WHERE (requests.category = ? OR requests.assigned_to = ?)"
+      : "";
+    const filterParams = (isStaff && staffSpecialty)
+      ? [staffSpecialty, userId]
+      : [];
+
     const counts = {
       total: db.prepare(`
         SELECT COUNT(*) AS n
         FROM requests
-      `).get().n,
+        ${filterClause}
+      `).get(...filterParams).n,
 
       pending: db.prepare(`
         SELECT COUNT(*) AS n
         FROM requests
-        WHERE status = 'Pending'
-      `).get().n,
+        ${filterClause ? filterClause + " AND" : "WHERE"} status = 'Pending'
+      `).get(...filterParams).n,
 
       progress: db.prepare(`
         SELECT COUNT(*) AS n
         FROM requests
-        WHERE status = 'In Progress'
-      `).get().n,
+        ${filterClause ? filterClause + " AND" : "WHERE"} status = 'In Progress'
+      `).get(...filterParams).n,
 
       completed: db.prepare(`
         SELECT COUNT(*) AS n
         FROM requests
-        WHERE status = 'Completed'
-      `).get().n
+        ${filterClause ? filterClause + " AND" : "WHERE"} status = 'Completed'
+      `).get(...filterParams).n
     };
 
     const requests = db.prepare(`
@@ -736,8 +802,9 @@ app.get(
         ON users.id = requests.user_id
       LEFT JOIN ratings
         ON ratings.request_id = requests.id
+      ${filterClause}
       ORDER BY requests.created_at DESC
-    `).all();
+    `).all(...filterParams);
 
     res.render("reports", {
       title: "Reports",
@@ -749,7 +816,7 @@ app.get(
 
 
 // =====================================
-// CREATE MAINTENANCE REQUEST
+// CREATE MAINTENANCE REQUEST (AUTO-ROUTES TO SPECIALIST STAFF)
 // =====================================
 
 app.get(
@@ -777,15 +844,6 @@ app.post(
       description: String(req.body.description || "").trim()
     };
 
-    const categories = [
-      "Electrical",
-      "Plumbing",
-      "Furniture",
-      "Air Conditioning",
-      "Cleaning",
-      "Other"
-    ];
-
     const priorities = [
       "Low",
       "Normal",
@@ -812,7 +870,7 @@ app.post(
       form.title.length > 100 ||
       form.location.length > 120 ||
       form.description.length > 1500 ||
-      !categories.includes(form.category) ||
+      !VALID_SPECIALTIES.includes(form.category) ||
       !priorities.includes(form.priority)
     ) {
       removeUploadedFile(req.file);
@@ -824,6 +882,24 @@ app.post(
       });
     }
 
+    // Automatically match and assign the specialist staff with the fewest active requests
+    const matchedSpecialist = db.prepare(`
+      SELECT
+        users.id,
+        users.name,
+        COUNT(requests.id) AS active_count
+      FROM users
+      LEFT JOIN requests
+        ON requests.assigned_to = users.id
+        AND requests.status != 'Completed'
+      WHERE users.role = 'staff'
+        AND users.specialty = ?
+      GROUP BY users.id
+      ORDER BY active_count ASC, users.id ASC
+      LIMIT 1
+    `).get(form.category);
+
+    const assignedStaffId = matchedSpecialist ? matchedSpecialist.id : null;
     const photoPath = uploadedPublicPath(req.file, "requests");
 
     const result = db.prepare(`
@@ -835,9 +911,10 @@ app.post(
         priority,
         description,
         status,
+        assigned_to,
         photo_path
       )
-      VALUES (?, ?, ?, ?, ?, ?, 'Pending', ?)
+      VALUES (?, ?, ?, ?, ?, ?, 'Pending', ?, ?)
     `).run(
       req.session.user.id,
       form.title,
@@ -845,12 +922,15 @@ app.post(
       form.location,
       form.priority,
       form.description,
+      assignedStaffId,
       photoPath
     );
 
     req.session.flash = {
       type: "success",
-      message: `Request #${result.lastInsertRowid} was submitted.`
+      message: matchedSpecialist
+        ? `Request #${result.lastInsertRowid} was submitted and routed to ${matchedSpecialist.name} (${form.category}).`
+        : `Request #${result.lastInsertRowid} was submitted.`
     };
 
     res.redirect("/requests/mine");
@@ -888,7 +968,7 @@ app.get(
 
 
 // =====================================
-// MANAGE MAINTENANCE REQUESTS
+// MANAGE MAINTENANCE REQUESTS (SCOPED TO STAFF SPECIALTY)
 // =====================================
 
 app.get(
@@ -896,6 +976,9 @@ app.get(
   requireRole("admin", "staff"),
   (req, res) => {
     const status = String(req.query.status || "");
+    const isStaff = req.session.user.role === "staff";
+    const staffSpecialty = req.session.user.specialty;
+    const userId = req.session.user.id;
 
     const allowedStatuses = [
       "Pending",
@@ -903,7 +986,24 @@ app.get(
       "Completed"
     ];
 
-    const baseQuery = `
+    const conditions = [];
+    const params = [];
+
+    if (isStaff && staffSpecialty) {
+      conditions.push("(requests.category = ? OR requests.assigned_to = ?)");
+      params.push(staffSpecialty, userId);
+    }
+
+    if (allowedStatuses.includes(status)) {
+      conditions.push("requests.status = ?");
+      params.push(status);
+    }
+
+    const whereClause = conditions.length > 0
+      ? `WHERE ${conditions.join(" AND ")}`
+      : "";
+
+    const requests = db.prepare(`
       SELECT
         requests.*,
         users.name AS requester_name,
@@ -915,22 +1015,12 @@ app.get(
         ON users.id = requests.user_id
       LEFT JOIN ratings
         ON ratings.request_id = requests.id
-    `;
-
-    const requests = allowedStatuses.includes(status)
-      ? db.prepare(`
-          ${baseQuery}
-          WHERE requests.status = ?
-          ORDER BY requests.created_at DESC
-        `).all(status)
-
-      : db.prepare(`
-          ${baseQuery}
-          ORDER BY requests.created_at DESC
-        `).all();
+      ${whereClause}
+      ORDER BY requests.created_at DESC
+    `).all(...params);
 
     const staff = db.prepare(`
-      SELECT id, name
+      SELECT id, name, specialty
       FROM users
       WHERE role = 'staff'
       ORDER BY name
@@ -950,7 +1040,6 @@ app.get(
 
 // =====================================
 // REQUEST DETAILS
-// FIXED: PASS STAFF TO EJS
 // =====================================
 
 app.get(
@@ -997,28 +1086,32 @@ app.get(
       );
     }
 
-    const canViewAll = [
-      "admin",
-      "staff"
-    ].includes(req.session.user.role);
+    const isAdmin = req.session.user.role === "admin";
+    const isStaff = req.session.user.role === "staff";
+    const staffSpecialty = req.session.user.specialty;
+    const userId = Number(req.session.user.id);
 
-    const isOwner =
-      Number(request.user_id) === Number(req.session.user.id);
+    const isOwner = Number(request.user_id) === userId;
+    const isMatchingStaff = isStaff && (
+      !staffSpecialty ||
+      request.category === staffSpecialty ||
+      Number(request.assigned_to) === userId
+    );
 
-    if (!canViewAll && !isOwner) {
+    if (!isAdmin && !isMatchingStaff && !isOwner) {
       return renderError(
         res,
         403,
         "Access denied",
-        "You can only view your own requests."
+        "This request belongs to a different maintenance specialization."
       );
     }
 
-    // FIX: Fetch staff members for the assignment dropdown
-    // inside request-details.ejs.
+    const canViewAll = isAdmin || isMatchingStaff;
+
     const staff = canViewAll
       ? db.prepare(`
-          SELECT id, name
+          SELECT id, name, specialty
           FROM users
           WHERE role = 'staff'
           ORDER BY name
@@ -1199,6 +1292,7 @@ app.post(
     const existingRequest = db.prepare(`
       SELECT
         id,
+        category,
         assigned_to,
         completion_photo_path
       FROM requests
@@ -1216,6 +1310,23 @@ app.post(
       req.session.flash = {
         type: "error",
         message: "Invalid request or status."
+      };
+
+      return res.redirect("/requests/manage");
+    }
+
+    // Prevent staff of another trade from updating unrelated requests
+    if (
+      req.session.user.role === "staff" &&
+      req.session.user.specialty &&
+      existingRequest.category !== req.session.user.specialty &&
+      Number(existingRequest.assigned_to) !== Number(req.session.user.id)
+    ) {
+      removeUploadedFile(req.file);
+
+      req.session.flash = {
+        type: "error",
+        message: "You can only update requests assigned to your maintenance specialization."
       };
 
       return res.redirect("/requests/manage");
@@ -1328,6 +1439,7 @@ app.get(
         name,
         email,
         role,
+        specialty,
         created_at
       FROM users
       ORDER BY created_at DESC
@@ -1359,7 +1471,7 @@ app.get("/register", (req, res) => {
 
 
 // =====================================
-// REGISTER REQUESTER OR STAFF
+// REGISTER REQUESTER (STUDENT / FACULTY) OR STAFF (WITH SPECIALTY)
 // =====================================
 
 app.post("/register", (req, res) => {
@@ -1372,25 +1484,44 @@ app.post("/register", (req, res) => {
 
     password: String(req.body.password || ""),
 
-    role: String(req.body.role || "")
+    role: String(req.body.role || ""),
+
+    specialty: String(req.body.specialty || "").trim()
   };
 
   const allowedRoles = [
     "student",
+    "faculty",
     "staff"
   ];
 
   if (
     form.name.length < 2 ||
     form.name.length > 80 ||
-    !validEmail(form.email) ||
     form.password.length < 8 ||
     !allowedRoles.includes(form.role)
   ) {
     return res.status(400).render("register", {
       title: "Create account",
       error:
-        "Enter a valid name and email, choose Requester or Maintenance Staff, and use a password of at least 8 characters.",
+        "Enter a valid name, choose your account type (Student, Faculty, or Maintenance Staff), and use a password of at least 8 characters.",
+      form
+    });
+  }
+
+  if (form.role === "staff" && !VALID_SPECIALTIES.includes(form.specialty)) {
+    return res.status(400).render("register", {
+      title: "Create account",
+      error: "Please select a valid maintenance specialization for your staff account.",
+      form
+    });
+  }
+
+  if (!validEmail(form.email)) {
+    return res.status(400).render("register", {
+      title: "Create account",
+      error:
+        "Only official @my.cspc.edu.ph school email addresses are allowed.",
       form
     });
   }
@@ -1410,6 +1541,7 @@ app.post("/register", (req, res) => {
   }
 
   const hash = bcrypt.hashSync(form.password, 12);
+  const staffSpecialty = form.role === "staff" ? form.specialty : null;
 
   try {
     db.prepare(`
@@ -1417,14 +1549,16 @@ app.post("/register", (req, res) => {
         name,
         email,
         password_hash,
-        role
+        role,
+        specialty
       )
-      VALUES (?, ?, ?, ?)
+      VALUES (?, ?, ?, ?, ?)
     `).run(
       form.name,
       form.email,
       hash,
-      form.role
+      form.role,
+      staffSpecialty
     );
 
   } catch (error) {
