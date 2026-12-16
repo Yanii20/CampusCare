@@ -1,5 +1,12 @@
 <%- include("partials/header", { title, user: null, flash }) %>
 
+<style>
+  #requesterTypeGroup[hidden],
+  #staffSpecialtyGroup[hidden] {
+    display: none !important;
+  }
+</style>
+
 <section class="auth-layout">
 
   <!-- LEFT: HERO & ACCOUNT PERKS -->
@@ -15,14 +22,14 @@
     </h1>
 
     <p class="anim-enter anim-delay-2">
-      Create an account to submit, manage, and track campus maintenance requests with real-time updates and photo verification.
+      Create an account using your official CSPC school email to submit, manage, and track campus maintenance requests.
     </p>
 
     <div class="auth-bento-grid anim-enter anim-delay-3">
       <div class="auth-bento-item">
         <div class="auth-bento-icon">🎓</div>
         <div>
-          <strong>Requester Account</strong>
+          <strong>Requester (Student / Faculty)</strong>
           <span>Report room or equipment issues & rate completed repairs.</span>
         </div>
       </div>
@@ -31,7 +38,7 @@
         <div class="auth-bento-icon">🛠️</div>
         <div>
           <strong>Maintenance Staff</strong>
-          <span>Manage tickets, update status & upload repair evidence.</span>
+          <span>Receive requests matched to your trade & upload repair proof.</span>
         </div>
       </div>
     </div>
@@ -46,7 +53,7 @@
     <h2>Create an account</h2>
 
     <p class="muted">
-      Set up your Requester or Maintenance Staff profile in seconds.
+      Register using your official <strong>@my.cspc.edu.ph</strong> email.
     </p>
 
     <% if (error) { %>
@@ -72,23 +79,26 @@
       </label>
 
       <label for="email">
-        Email address
+        CSPC Email address
         <input
           type="email"
           id="email"
           name="email"
           value="<%= form.email || '' %>"
-          placeholder="Enter your email address"
+          placeholder="username@my.cspc.edu.ph"
+          pattern="^[a-zA-Z0-9._%+-]+@my\.cspc\.edu\.ph$"
+          title="Please use your official @my.cspc.edu.ph school email address."
           autocomplete="email"
           required
         >
+        <small>Must end with @my.cspc.edu.ph (personal emails like @gmail.com are not allowed).</small>
       </label>
 
-      <label for="role">
+      <!-- STEP 1: MAIN ACCOUNT TYPE -->
+      <label for="accountCategory">
         Account type
         <select
-          id="role"
-          name="role"
+          id="accountCategory"
           required
         >
           <option value="" disabled
@@ -97,8 +107,8 @@
           </option>
 
           <option
-            value="student"
-            <%= form.role === 'student' ? 'selected' : '' %>
+            value="requester"
+            <%= (form.role === 'student' || form.role === 'faculty') ? 'selected' : '' %>
           >
             Requester
           </option>
@@ -111,6 +121,78 @@
           </option>
         </select>
       </label>
+
+      <!-- STEP 2A: CONDITIONAL REQUESTER SUB-TYPE (STUDENT OR FACULTY) -->
+      <label
+        for="requesterType"
+        id="requesterTypeGroup"
+        <%= (form.role === 'student' || form.role === 'faculty') ? '' : 'hidden' %>
+      >
+        Requester classification
+        <select id="requesterType">
+          <option value="" disabled
+            <%= (form.role !== 'student' && form.role !== 'faculty') ? 'selected' : '' %>>
+            Select Student or Faculty
+          </option>
+
+          <option
+            value="student"
+            <%= form.role === 'student' ? 'selected' : '' %>
+          >
+            Student
+          </option>
+
+          <option
+            value="faculty"
+            <%= form.role === 'faculty' ? 'selected' : '' %>
+          >
+            Faculty
+          </option>
+        </select>
+      </label>
+
+      <!-- STEP 2B: CONDITIONAL STAFF SPECIALIZATION -->
+      <label
+        for="specialty"
+        id="staffSpecialtyGroup"
+        <%= form.role === 'staff' ? '' : 'hidden' %>
+      >
+        Maintenance specialization
+        <select id="specialty" name="specialty">
+          <option value="" disabled
+            <%= !form.specialty ? 'selected' : '' %>>
+            Choose staff specialization
+          </option>
+
+          <option value="Electrical" <%= form.specialty === 'Electrical' ? 'selected' : '' %>>
+            Electrical
+          </option>
+          <option value="Plumbing" <%= form.specialty === 'Plumbing' ? 'selected' : '' %>>
+            Plumbing
+          </option>
+          <option value="Furniture" <%= form.specialty === 'Furniture' ? 'selected' : '' %>>
+            Furniture
+          </option>
+          <option value="Air Conditioning" <%= form.specialty === 'Air Conditioning' ? 'selected' : '' %>>
+            Air Conditioning
+          </option>
+          <option value="Cleaning" <%= form.specialty === 'Cleaning' ? 'selected' : '' %>>
+            Cleaning
+          </option>
+          <option value="Other" <%= form.specialty === 'Other' ? 'selected' : '' %>>
+            General / Other Maintenance
+          </option>
+        </select>
+        <small>You will receive campus requests matching this category.</small>
+      </label>
+
+      <!-- ACTUAL ROLE VALUE SENT TO SERVER ('student', 'faculty', or 'staff') -->
+      <input
+        type="hidden"
+        id="role"
+        name="role"
+        value="<%= form.role || '' %>"
+      >
 
       <label for="password">
         Password
@@ -161,6 +243,12 @@
   document.addEventListener("DOMContentLoaded", function () {
     const passwordInput = document.getElementById("password");
     const toggleBtn = document.getElementById("toggleRegisterPassword");
+    const accountCategory = document.getElementById("accountCategory");
+    const requesterTypeGroup = document.getElementById("requesterTypeGroup");
+    const requesterType = document.getElementById("requesterType");
+    const staffSpecialtyGroup = document.getElementById("staffSpecialtyGroup");
+    const specialtySelect = document.getElementById("specialty");
+    const hiddenRoleInput = document.getElementById("role");
 
     if (toggleBtn && passwordInput) {
       toggleBtn.addEventListener("click", function () {
@@ -168,6 +256,48 @@
         passwordInput.type = isPassword ? "text" : "password";
         toggleBtn.textContent = isPassword ? "Hide" : "Show";
       });
+    }
+
+    function syncRoleSelection() {
+      const category = accountCategory.value;
+
+      if (category === "requester") {
+        requesterTypeGroup.removeAttribute("hidden");
+        requesterType.required = true;
+
+        staffSpecialtyGroup.setAttribute("hidden", "");
+        specialtySelect.required = false;
+        specialtySelect.value = "";
+
+        hiddenRoleInput.value = requesterType.value;
+      } else if (category === "staff") {
+        requesterTypeGroup.setAttribute("hidden", "");
+        requesterType.required = false;
+        requesterType.value = "";
+
+        staffSpecialtyGroup.removeAttribute("hidden");
+        specialtySelect.required = true;
+
+        hiddenRoleInput.value = "staff";
+      } else {
+        requesterTypeGroup.setAttribute("hidden", "");
+        requesterType.required = false;
+        requesterType.value = "";
+
+        staffSpecialtyGroup.setAttribute("hidden", "");
+        specialtySelect.required = false;
+        specialtySelect.value = "";
+
+        hiddenRoleInput.value = "";
+      }
+    }
+
+    if (accountCategory && requesterType && hiddenRoleInput) {
+      accountCategory.addEventListener("change", syncRoleSelection);
+      requesterType.addEventListener("change", function () {
+        hiddenRoleInput.value = requesterType.value;
+      });
+      syncRoleSelection();
     }
   });
 </script>

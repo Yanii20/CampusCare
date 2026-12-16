@@ -1,4 +1,3 @@
-
 const Database = require("better-sqlite3");
 const path = require("path");
 const bcrypt = require("bcryptjs");
@@ -19,6 +18,7 @@ db.exec(`
     role TEXT NOT NULL CHECK (
       role IN ('student', 'faculty', 'staff', 'admin')
     ),
+    specialty TEXT,
     profile_photo TEXT,
     phone TEXT,
     department TEXT,
@@ -58,7 +58,6 @@ db.exec(`
   );
 `);
 
-// Safely add missing columns to existing databases.
 function addColumnIfMissing(table, column, definition) {
   const columns = db.pragma(`table_info(${table})`);
 
@@ -70,6 +69,7 @@ function addColumnIfMissing(table, column, definition) {
   }
 }
 
+addColumnIfMissing("users", "specialty", "TEXT");
 addColumnIfMissing("users", "profile_photo", "TEXT");
 addColumnIfMissing("users", "phone", "TEXT");
 addColumnIfMissing("users", "department", "TEXT");
@@ -77,38 +77,49 @@ addColumnIfMissing("users", "department", "TEXT");
 addColumnIfMissing("requests", "photo_path", "TEXT");
 addColumnIfMissing("requests", "completion_photo_path", "TEXT");
 
-// Default accounts. Existing accounts are not overwritten.
+// Default accounts using official @my.cspc.edu.ph school emails.
 const seedUsers = [
   {
     name: "Campus Administrator",
-    email: "admin@gmail.com",
+    email: "admin@my.cspc.edu.ph",
     password: "Admin123!",
-    role: "admin"
+    role: "admin",
+    specialty: null
   },
   {
-    name: "Maintenance Staff",
-    email: "staff@gmail.com",
+    name: "Electrical Maintenance Staff",
+    email: "electrical.staff@my.cspc.edu.ph",
     password: "Staff123!",
-    role: "staff"
+    role: "staff",
+    specialty: "Electrical"
+  },
+  {
+    name: "Plumbing Maintenance Staff",
+    email: "plumbing.staff@my.cspc.edu.ph",
+    password: "Staff123!",
+    role: "staff",
+    specialty: "Plumbing"
   },
   {
     name: "Sample Student",
-    email: "student@gmail.com",
+    email: "student@my.cspc.edu.ph",
     password: "Student123!",
-    role: "student"
+    role: "student",
+    specialty: null
   },
   {
     name: "Sample Faculty",
-    email: "faculty@gmail.com",
+    email: "faculty@my.cspc.edu.ph",
     password: "Faculty123!",
-    role: "faculty"
+    role: "faculty",
+    specialty: null
   }
 ];
 
 const insertUser = db.prepare(`
   INSERT OR IGNORE INTO users
-    (name, email, password_hash, role)
-  VALUES (?, ?, ?, ?)
+    (name, email, password_hash, role, specialty)
+  VALUES (?, ?, ?, ?, ?)
 `);
 
 for (const user of seedUsers) {
@@ -116,7 +127,8 @@ for (const user of seedUsers) {
     user.name,
     user.email,
     bcrypt.hashSync(user.password, 10),
-    user.role
+    user.role,
+    user.specialty
   );
 }
 
