@@ -1,7 +1,7 @@
 {
   "name": "campuscare",
   "version": "1.0.0",
-  "description": "Campus Maintenance Request System - midterm project",
+  "description": "Campus Maintenance Request System for CSPC",
   "main": "app.js",
   "scripts": {
     "start": "node app.js",
@@ -9,17 +9,19 @@
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
-    "better-sqlite3": "^12.11.1",
-    "dotenv": "^16.4.7",
+    "better-sqlite3": "^11.0.0",
+    "better-sqlite3-session-store": "^0.1.0",
+    "dotenv": "^16.4.5",
     "ejs": "^3.1.10",
-    "express": "^4.21.2",
-    "express-session": "^1.18.1",
-    "multer": "^2.5.0"
+    "express": "^4.19.2",
+    "express-session": "^1.18.0",
+    "multer": "^1.4.5-lts.1"
   },
   "devDependencies": {
-    "nodemon": "^3.1.9"
+    "nodemon": "^3.1.0"
   },
-  "allowScripts": {
-    "better-sqlite3@12.11.1": true
-  }
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "license": "MIT"
 }
