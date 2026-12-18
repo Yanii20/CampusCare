@@ -8,6 +8,7 @@ const crypto = require("crypto");
 const multer = require("multer");
 const bcrypt = require("bcryptjs");
 const db = require("./config/database");
+const SqliteStore = require("better-sqlite3-session-store")(session);
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -193,7 +194,7 @@ function uploadedPublicPath(file, folder) {
 
 
 // =====================================
-// EXPRESS CONFIGURATION
+// EXPRESS CONFIGURATION & PERSISTENT SESSIONS
 // =====================================
 
 app.set("view engine", "ejs");
@@ -204,15 +205,29 @@ app.use(express.urlencoded({ extended: false }));
 
 app.use(express.static(PUBLIC_DIR));
 
+const sessionStore = process.env.NODE_ENV === "test"
+  ? undefined
+  : new SqliteStore({
+      client: db,
+      expired: {
+        clear: true,
+        intervalMs: 15 * 60 * 1000
+      }
+    });
+
+if (process.env.NODE_ENV === "production") {
+  app.set("trust proxy", 1);
+}
+
 app.use(
   session({
+    store: sessionStore,
+    name: "sid",
     secret:
       process.env.SESSION_SECRET ||
       "development-only-change-this-secret",
-
     resave: false,
     saveUninitialized: false,
-
     cookie: {
       httpOnly: true,
       sameSite: "lax",
@@ -287,6 +302,15 @@ function renderError(res, status, title, message) {
     message
   });
 }
+
+
+// =====================================
+// HEALTH CHECK (LAB 3 DEPLOYMENT)
+// =====================================
+
+app.get("/health", (req, res) => {
+  res.status(200).json({ status: "ok" });
+});
 
 
 // =====================================
