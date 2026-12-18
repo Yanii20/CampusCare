@@ -205,11 +205,13 @@ app.use(express.urlencoded({ extended: false }));
 
 app.use(express.static(PUBLIC_DIR));
 
+if (!process.env.SESSION_SECRET) {
+  throw new Error("SESSION_SECRET is not configured.");
+}
+
 app.use(
   session({
-    secret:
-      process.env.SESSION_SECRET ||
-      "development-only-change-this-secret",
+    secret: process.env.SESSION_SECRET,
 
     resave: false,
     saveUninitialized: false,
