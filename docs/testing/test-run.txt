@@ -1,0 +1,93 @@
+
+> campuscare@1.0.0 test
+> vitest run --reporter=verbose
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mC:/Users/Admin/Documents/final app/CampusCare[39m
+
+ [32mΓ£ô[39m tests/validation.test.js[2m > [22mEmail Validation[2m > [22mshould accept a valid CSPC email[32m 4[2mms[22m[39m
+ [32mΓ£ô[39m tests/validation.test.js[2m > [22mEmail Validation[2m > [22mshould accept an email with uppercase letters[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/validation.test.js[2m > [22mEmail Validation[2m > [22mshould accept an email with leading spaces[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/validation.test.js[2m > [22mEmail Validation[2m > [22mshould accept an email with trailing spaces[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/validation.test.js[2m > [22mEmail Validation[2m > [22mshould reject a Gmail address[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/validation.test.js[2m > [22mEmail Validation[2m > [22mshould reject an email with an incorrect domain[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/validation.test.js[2m > [22mEmail Validation[2m > [22mshould reject an email without an @ symbol[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/validation.test.js[2m > [22mEmail Validation[2m > [22mshould reject an empty string[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/validation.test.js[2m > [22mEmail Validation[2m > [22mshould reject null[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/validation.test.js[2m > [22mEmail Validation[2m > [22mshould reject an email without a username[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/routes.test.js[2m > [22mCampusCare Routes[2m > [22mshould display the login page[32m 39[2mms[22m[39m
+ [32mΓ£ô[39m tests/routes.test.js[2m > [22mCampusCare Routes[2m > [22mshould redirect unauthenticated users to login from the home page[32m 4[2mms[22m[39m
+ [32mΓ£ô[39m tests/routes.test.js[2m > [22mCampusCare Routes[2m > [22mshould display the registration page[32m 8[2mms[22m[39m
+ [32mΓ£ô[39m tests/routes.test.js[2m > [22mCampusCare Routes[2m > [22mshould prevent unauthenticated users from accessing the dashboard[32m 4[2mms[22m[39m
+ [32mΓ£ô[39m tests/routes.test.js[2m > [22mCampusCare Routes[2m > [22mshould reject login with missing credentials[32m 14[2mms[22m[39m
+ [32mΓ£ô[39m tests/routes.test.js[2m > [22mCampusCare Routes[2m > [22mshould prevent unauthenticated users from logging out[32m 3[2mms[22m[39m
+ [32mΓ£ô[39m tests/routes.test.js[2m > [22mCampusCare Routes[2m > [22mshould prevent a student from viewing another student's request[32m 96[2mms[22m[39m
+ [32mΓ£ô[39m tests/routes.test.js[2m > [22mCampusCare Routes[2m > [22mshould prevent students from accessing admin user management[32m 101[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m18 passed[39m[22m[90m (18)[39m
+[2m   Start at [22m 18:35:07
+[2m   Duration [22m 1.27s[2m (import 72%, tests 25%, transform 2%, worker 1%)[22m
+
+
+> campuscare@1.0.0 test
+> vitest run --reporter=verbose
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mC:/Users/Admin/Documents/final app/CampusCare[39m
+
+ [32mΓ£ô[39m tests/validation.test.js[2m > [22mEmail Validation[2m > [22mshould accept a valid CSPC email[32m 2[2mms[22m[39m
+ [32mΓ£ô[39m tests/validation.test.js[2m > [22mEmail Validation[2m > [22mshould accept an email with uppercase letters[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/validation.test.js[2m > [22mEmail Validation[2m > [22mshould accept an email with leading spaces[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/validation.test.js[2m > [22mEmail Validation[2m > [22mshould accept an email with trailing spaces[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/validation.test.js[2m > [22mEmail Validation[2m > [22mshould reject a Gmail address[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/validation.test.js[2m > [22mEmail Validation[2m > [22mshould reject an email with an incorrect domain[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/validation.test.js[2m > [22mEmail Validation[2m > [22mshould reject an email without an @ symbol[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/validation.test.js[2m > [22mEmail Validation[2m > [22mshould reject an empty string[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/validation.test.js[2m > [22mEmail Validation[2m > [22mshould reject null[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/validation.test.js[2m > [22mEmail Validation[2m > [22mshould reject an email without a username[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/routes.test.js[2m > [22mCampusCare Routes[2m > [22mshould display the login page[32m 42[2mms[22m[39m
+ [32mΓ£ô[39m tests/routes.test.js[2m > [22mCampusCare Routes[2m > [22mshould redirect unauthenticated users to login from the home page[32m 6[2mms[22m[39m
+ [32mΓ£ô[39m tests/routes.test.js[2m > [22mCampusCare Routes[2m > [22mshould display the registration page[32m 10[2mms[22m[39m
+ [32mΓ£ô[39m tests/routes.test.js[2m > [22mCampusCare Routes[2m > [22mshould prevent unauthenticated users from accessing the dashboard[32m 5[2mms[22m[39m
+ [32mΓ£ô[39m tests/routes.test.js[2m > [22mCampusCare Routes[2m > [22mshould reject login with missing credentials[32m 18[2mms[22m[39m
+ [32mΓ£ô[39m tests/routes.test.js[2m > [22mCampusCare Routes[2m > [22mshould prevent unauthenticated users from logging out[32m 5[2mms[22m[39m
+ [32mΓ£ô[39m tests/routes.test.js[2m > [22mCampusCare Routes[2m > [22mshould prevent a student from viewing another student's request[32m 107[2mms[22m[39m
+ [32mΓ£ô[39m tests/routes.test.js[2m > [22mCampusCare Routes[2m > [22mshould prevent students from accessing admin user management[32m 113[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m18 passed[39m[22m[90m (18)[39m
+[2m   Start at [22m 18:36:20
+[2m   Duration [22m 1.43s[2m (import 70%, tests 27%, transform 2%, worker 2%)[22m
+
+
+> campuscare@1.0.0 test
+> vitest run --reporter=verbose
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mC:/Users/Admin/Documents/final app/CampusCare[39m
+
+ [32mΓ£ô[39m tests/validation.test.js[2m > [22mEmail Validation[2m > [22mshould accept a valid CSPC email[32m 2[2mms[22m[39m
+ [32mΓ£ô[39m tests/validation.test.js[2m > [22mEmail Validation[2m > [22mshould accept an email with uppercase letters[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/validation.test.js[2m > [22mEmail Validation[2m > [22mshould accept an email with leading spaces[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/validation.test.js[2m > [22mEmail Validation[2m > [22mshould accept an email with trailing spaces[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/validation.test.js[2m > [22mEmail Validation[2m > [22mshould reject a Gmail address[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/validation.test.js[2m > [22mEmail Validation[2m > [22mshould reject an email with an incorrect domain[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/validation.test.js[2m > [22mEmail Validation[2m > [22mshould reject an email without an @ symbol[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/validation.test.js[2m > [22mEmail Validation[2m > [22mshould reject an empty string[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/validation.test.js[2m > [22mEmail Validation[2m > [22mshould reject null[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/validation.test.js[2m > [22mEmail Validation[2m > [22mshould reject an email without a username[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m tests/routes.test.js[2m > [22mCampusCare Routes[2m > [22mshould display the login page[32m 53[2mms[22m[39m
+ [32mΓ£ô[39m tests/routes.test.js[2m > [22mCampusCare Routes[2m > [22mshould redirect unauthenticated users to login from the home page[32m 4[2mms[22m[39m
+ [32mΓ£ô[39m tests/routes.test.js[2m > [22mCampusCare Routes[2m > [22mshould display the registration page[32m 8[2mms[22m[39m
+ [32mΓ£ô[39m tests/routes.test.js[2m > [22mCampusCare Routes[2m > [22mshould prevent unauthenticated users from accessing the dashboard[32m 5[2mms[22m[39m
+ [32mΓ£ô[39m tests/routes.test.js[2m > [22mCampusCare Routes[2m > [22mshould reject login with missing credentials[32m 18[2mms[22m[39m
+ [32mΓ£ô[39m tests/routes.test.js[2m > [22mCampusCare Routes[2m > [22mshould prevent unauthenticated users from logging out[32m 3[2mms[22m[39m
+ [32mΓ£ô[39m tests/routes.test.js[2m > [22mCampusCare Routes[2m > [22mshould prevent a student from viewing another student's request[32m 96[2mms[22m[39m
+ [32mΓ£ô[39m tests/routes.test.js[2m > [22mCampusCare Routes[2m > [22mshould prevent students from accessing admin user management[32m 96[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m18 passed[39m[22m[90m (18)[39m
+[2m   Start at [22m 19:12:53
+[2m   Duration [22m 1.39s[2m (import 73%, tests 24%, transform 2%, worker 1%)[22m
+

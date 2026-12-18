@@ -2,11 +2,15 @@ const Database = require("better-sqlite3");
 const path = require("path");
 const bcrypt = require("bcryptjs");
 
-const db = new Database(
-  path.join(__dirname, "..", "campuscare.sqlite")
-);
+const databasePath =
+  process.env.DB_PATH ||
+  path.join(__dirname, "..", "campuscare.sqlite");
 
-db.pragma("journal_mode = WAL");
+const db = new Database(databasePath);
+
+if (databasePath !== ":memory:") {
+  db.pragma("journal_mode = WAL");
+}
 db.pragma("foreign_keys = ON");
 
 db.exec(`
