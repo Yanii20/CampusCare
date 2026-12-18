@@ -8,6 +8,7 @@ const crypto = require("crypto");
 const multer = require("multer");
 const bcrypt = require("bcryptjs");
 const db = require("./config/database");
+const { validEmail } = require("./utils/validation");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -277,9 +278,6 @@ function requireRole(...roles) {
   };
 }
 
-function validEmail(email) {
-  return /^[a-zA-Z0-9._%+-]+@my\.cspc\.edu\.ph$/i.test(String(email || "").trim());
-}
 
 function renderError(res, status, title, message) {
   return res.status(status).render("error", {
@@ -1091,7 +1089,7 @@ app.get(
     const staffSpecialty = req.session.user.specialty;
     const userId = Number(req.session.user.id);
 
-    const isOwner = Number(request.user_id) === userId;
+const isOwner = Number(request.user_id) === userId;
     const isMatchingStaff = isStaff && (
       !staffSpecialty ||
       request.category === staffSpecialty ||
@@ -1431,7 +1429,7 @@ app.post(
 
 app.get(
   "/admin/users",
-  requireRole("admin"),
+requireRole("admin"),
   (req, res) => {
     const users = db.prepare(`
       SELECT
@@ -1657,12 +1655,4 @@ app.use((error, req, res, next) => {
 });
 
 
-// =====================================
-// START SERVER
-// =====================================
-
-app.listen(PORT, () => {
-  console.log(
-    `CampusCare is running at http://localhost:${PORT}`
-  );
-});
+module.exports = app;

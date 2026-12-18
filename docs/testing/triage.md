@@ -50,7 +50,7 @@ The following six defects are deferred because the available 16-hour fixing time
 
 **Total deferred time: 11.75 hours**
 
-## 4. Known Issues
+## 4. Deferred Defects from the Triage Exercise
 
 The following items should be documented in the project's Known Issues section:
 
