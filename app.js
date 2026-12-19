@@ -1,5 +1,24 @@
 require("dotenv").config();
 
+// =====================================
+// SESSION SECRET VALIDATION
+// =====================================
+
+const SESSION_SECRET =
+  process.env.SESSION_SECRET ||
+  (process.env.NODE_ENV === "test"
+    ? "campuscare-test-only-session-secret"
+    : "");
+
+if (
+  process.env.NODE_ENV !== "test" &&
+  SESSION_SECRET.length < 32
+) {
+  throw new Error(
+    "SESSION_SECRET is missing or too short. Configure a secure secret in your environment."
+  );
+}
+
 const express = require("express");
 const session = require("express-session");
 const path = require("path");
@@ -223,9 +242,7 @@ app.use(
   session({
     store: sessionStore,
     name: "sid",
-    secret:
-      process.env.SESSION_SECRET ||
-      "development-only-change-this-secret",
+   secret: SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
     cookie: {
@@ -1685,8 +1702,6 @@ app.use((error, req, res, next) => {
 // START SERVER
 // =====================================
 
-app.listen(PORT, () => {
-  console.log(
-    `CampusCare is running at http://localhost:${PORT}`
-  );
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`CampusCare is running on port ${PORT}`);
 });

@@ -1,6 +1,11 @@
+
 const Database = require("better-sqlite3");
 const path = require("path");
 const bcrypt = require("bcryptjs");
+
+// =====================================
+// DATABASE CONNECTION
+// =====================================
 
 const db = new Database(
   path.join(__dirname, "..", "campuscare.sqlite")
@@ -8,6 +13,10 @@ const db = new Database(
 
 db.pragma("journal_mode = WAL");
 db.pragma("foreign_keys = ON");
+
+// =====================================
+// DATABASE TABLES
+// =====================================
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS users (
@@ -58,6 +67,10 @@ db.exec(`
   );
 `);
 
+// =====================================
+// DATABASE MIGRATIONS
+// =====================================
+
 function addColumnIfMissing(table, column, definition) {
   const columns = db.pragma(`table_info(${table})`);
 
@@ -77,44 +90,54 @@ addColumnIfMissing("users", "department", "TEXT");
 addColumnIfMissing("requests", "photo_path", "TEXT");
 addColumnIfMissing("requests", "completion_photo_path", "TEXT");
 
-// Default accounts using official @my.cspc.edu.ph school emails.
+// =====================================
+// DEFAULT ACCOUNTS
+// =====================================
+
+// Passwords are supplied through environment variables.
+// Never hardcode account passwords in this file.
+
 const seedUsers = [
   {
     name: "Campus Administrator",
     email: "admin@my.cspc.edu.ph",
-    password: "Admin123!",
+    password: process.env.SEED_ADMIN_PASSWORD,
     role: "admin",
     specialty: null
   },
   {
     name: "Electrical Maintenance Staff",
     email: "electrical.staff@my.cspc.edu.ph",
-    password: "Staff123!",
+    password: process.env.SEED_ELECTRICAL_PASSWORD,
     role: "staff",
     specialty: "Electrical"
   },
   {
     name: "Plumbing Maintenance Staff",
     email: "plumbing.staff@my.cspc.edu.ph",
-    password: "Staff123!",
+    password: process.env.SEED_PLUMBING_PASSWORD,
     role: "staff",
     specialty: "Plumbing"
   },
   {
     name: "Sample Student",
     email: "student@my.cspc.edu.ph",
-    password: "Student123!",
+    password: process.env.SEED_STUDENT_PASSWORD,
     role: "student",
     specialty: null
   },
   {
     name: "Sample Faculty",
     email: "faculty@my.cspc.edu.ph",
-    password: "Faculty123!",
+    password: process.env.SEED_FACULTY_PASSWORD,
     role: "faculty",
     specialty: null
   }
 ];
+
+// =====================================
+// INSERT DEFAULT ACCOUNTS
+// =====================================
 
 const insertUser = db.prepare(`
   INSERT OR IGNORE INTO users
@@ -123,6 +146,9 @@ const insertUser = db.prepare(`
 `);
 
 for (const user of seedUsers) {
+  // Skip accounts without configured passwords.
+  if (!user.password) continue;
+
   insertUser.run(
     user.name,
     user.email,
@@ -131,5 +157,9 @@ for (const user of seedUsers) {
     user.specialty
   );
 }
+
+// =====================================
+// EXPORT DATABASE
+// =====================================
 
 module.exports = db;
