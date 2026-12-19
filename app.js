@@ -34,8 +34,14 @@ const PORT = process.env.PORT || 3000;
 
 const PUBLIC_DIR = path.join(__dirname, "public");
 
-const PROFILE_UPLOAD_DIR = path.join(PUBLIC_DIR, "uploads", "profiles");
-const REQUEST_UPLOAD_DIR = path.join(PUBLIC_DIR, "uploads", "requests");
+const DATA_DIR =
+  process.env.CAMPUSCARE_DATA_DIR ||
+  path.join(__dirname, "public");
+
+const UPLOADS_DIR = path.join(DATA_DIR, "uploads");
+
+const PROFILE_UPLOAD_DIR = path.join(UPLOADS_DIR, "profiles");
+const REQUEST_UPLOAD_DIR = path.join(UPLOADS_DIR, "requests");
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
@@ -221,6 +227,8 @@ app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 
 app.use(express.urlencoded({ extended: false }));
+
+app.use("/uploads", express.static(UPLOADS_DIR));
 
 app.use(express.static(PUBLIC_DIR));
 

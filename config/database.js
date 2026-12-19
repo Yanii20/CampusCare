@@ -1,16 +1,22 @@
 
 const Database = require("better-sqlite3");
 const path = require("path");
+const fs = require("fs");
 const bcrypt = require("bcryptjs");
 
 // =====================================
 // DATABASE CONNECTION
 // =====================================
 
-const db = new Database(
-  path.join(__dirname, "..", "campuscare.sqlite")
-);
+const DATA_DIR =
+  process.env.CAMPUSCARE_DATA_DIR ||
+  path.join(__dirname, "..");
 
+fs.mkdirSync(DATA_DIR, { recursive: true });
+
+const DATABASE_PATH = path.join(DATA_DIR, "campuscare.sqlite");
+
+const db = new Database(DATABASE_PATH);
 db.pragma("journal_mode = WAL");
 db.pragma("foreign_keys = ON");
 
