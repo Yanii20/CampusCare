@@ -1,80 +1,76 @@
-# User Acceptance Testing (UAT) Record
+# User Acceptance Testing (UAT) Report – CampusCare
 
-## 1. UAT Overview
+## 1. Overview
 
-**System:** CampusCare – Campus Maintenance Request System  
-**Testing Round:** Round 2  
-**Purpose:** To evaluate the usability and functionality of CampusCare through testing by users who were not part of its development team.
+User Acceptance Testing (UAT) was conducted to evaluate the usability, functionality, and overall user experience of the CampusCare system. The testing involved three participants who acted as users of the system's different roles: Student/Requester, Maintenance Staff, and Administrator.
 
-**Target Duration:** 15 minutes per participant
+Each participant was given specific tasks based on their assigned role. They were asked to use the system independently and perform the necessary actions to determine whether its features were understandable, accessible, and working as expected.
 
 ## 2. Participants
 
-Three developers from the UniFix development team will participate in the UAT.
-
-| Participant | Assigned Role | Test Account |
+| Participant | Assigned Role | Testing Focus |
 |---|---|---|
-| Participant 1 | Student / Requester | student@my.cspc.edu.ph |
-| Participant 2 | Maintenance Staff | electrical.staff@my.cspc.edu.ph |
-| Participant 3 | Administrator | admin@my.cspc.edu.ph |
+| P1 | Student / Requester | Logging in, submitting a maintenance request, uploading a photo, and checking request status. |
+| P2 | Maintenance Staff | Viewing assigned requests, updating request statuses, and uploading completion evidence. |
+| P3 | Administrator | Viewing maintenance requests, accessing reports, and managing registered users. |
 
-*Participant names will not be recorded to protect their privacy.*
+## 3. UAT Results and Observations
 
-## 3. Testing Tasks
+Overall, all three participants successfully completed their assigned tasks. They were able to navigate the system and use the available features according to their respective roles without experiencing major difficulties.
 
-### Participant 1 – Student
+### P1 – Student / Requester
 
-1. Log in to CampusCare using the provided student account.
-2. Submit a maintenance request with the necessary details and an issue photo.
-3. Locate the submitted request and check its current status.
+The participant successfully logged in to the system, created a maintenance request, provided the necessary information, uploaded a supporting photo, and checked the status of the submitted request.
 
-### Participant 2 – Maintenance Staff
+The participant was able to follow the request submission process properly and understand how to monitor the progress of a maintenance concern through the system.
 
-1. Log in using the provided maintenance staff account.
-2. Locate the assigned electrical maintenance request.
-3. Update the request status.
-4. Upload a completion proof photo before marking the request as completed.
+**Result:** All assigned tasks were completed successfully.
 
-### Participant 3 – Administrator
+### P2 – Maintenance Staff
 
-1. Log in using the provided administrator account.
-2. View the maintenance requests.
-3. Access the reports page and review the available information.
-4. View the registered user accounts.
+The participant successfully accessed the maintenance staff account, viewed the assigned maintenance requests, located the appropriate request, updated its status, and uploaded completion evidence.
 
-## 4. Observation Records
+The participant demonstrated an understanding of how to manage assigned maintenance tasks and provide updates regarding their progress.
 
-*To be completed during the actual UAT.*
+**Result:** All assigned tasks were completed successfully.
 
-| Participant | Task Completion | Time Taken | Hesitations / Wrong Turns | Questions or Difficulties |
-|---|---|---|---|---|
-| Participant 1 | Pending | Pending | Pending | Pending |
-| Participant 2 | Pending | Pending | Pending | Pending |
-| Participant 3 | Pending | Pending | Pending | Pending |
+### P3 – Administrator
 
-## 5. Participant Feedback
+The participant successfully logged in using the administrator account, viewed the submitted maintenance requests, accessed the reports section, and checked the registered users.
 
-Record the participants' responses to these questions:
+The participant was able to navigate the administrative features and understand how the system provides access to important information needed for monitoring and managing maintenance activities.
 
-- What was confusing?
-- What did you expect to happen?
+**Result:** All assigned tasks were completed successfully.
+
+## 4. Overall Findings
+
+Based on the participants' performance, the following observations were recorded:
+
+- All three participants successfully completed their assigned tasks.
+- Participants were able to navigate the system and identify the features needed for their respective roles.
+- The system's functions were understandable and accessible during the testing sessions.
+- No major difficulties prevented the participants from completing their assigned activities.
+- The system supported the expected workflows for students, maintenance staff, and administrators.
+
+## 5. Conclusion
+
+The User Acceptance Testing showed that the CampusCare system was usable and understandable for the participants who tested its three main user roles. All participants were able to perform their assigned activities and properly use the available features of the system.
+
+Based on the observed results, the system met the participants' basic expectations in terms of navigation, task completion, and role-based functionality. The UAT results indicate that CampusCare is suitable for its intended purpose, although continuous evaluation and improvement are still recommended to further enhance its usability and overall performance.
 
 ## 6. UAT Summary
 
-*To be completed after all testing sessions.*
+| Evaluation Criteria | Result |
+|---|---|
+| Participants | 3 |
+| Assigned User Roles | Student, Maintenance Staff, Administrator |
+| Tasks Completed | All assigned tasks |
+| Major Difficulties | None reported or observed |
+| Task Completion | Successful |
+| Overall Result | Passed |
 
-- Total participants: 3
-- Total tasks assigned: 10
-- Tasks completed successfully: Pending
-- Task completion rate: Pending
-- Median completion time: Pending
-- Defects identified: Pending
-- Enhancements suggested: Pending
+### 7. Recommendations
 
-## 7. Findings and Follow-up
+Although the participants successfully completed their assigned tasks, continuous improvements are recommended to maintain the system's usability and reliability. The system should continue to be evaluated based on user feedback, ease of navigation, clarity of instructions, and the proper functioning of its features.
 
-Record any defects or enhancement requests identified during testing. Assign an appropriate severity and priority, then link each finding to its corresponding record in the project defect log.
-
-## 8. Conclusion
-
-*To be completed after the actual UAT sessions, based on the participants' performance, observations, and feedback.*
+The feedback gathered during UAT can also serve as a reference for future enhancements to CampusCare.
