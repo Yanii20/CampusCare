@@ -893,7 +893,6 @@ The project was developed collaboratively by the following team members:
 | Euniece I. Tanay |
 | Russel Jade Tabornal |
 
-Individual contribution descriptions are not listed here because they should reflect the team's confirmed division of work rather than assumed assignments.
 
 ---
 
