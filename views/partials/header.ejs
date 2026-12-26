@@ -15,6 +15,69 @@
   >
 
   <link rel="stylesheet" href="/css/style.css">
+
+  <style>
+    .account-with-logout {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+    }
+
+    .account-with-logout .account-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .account-with-logout .account-name {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .account-with-logout .account-name small {
+      display: block;
+    }
+
+    .account-with-logout .logout-form {
+      width: 100%;
+      margin: 0;
+    }
+
+    .account-with-logout .logout-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 38px;
+      padding: 9px 12px;
+      border: 1px solid #e8caca;
+      border-radius: 10px;
+      background: #fff5f5;
+      color: #b42318;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .account-with-logout .logout-button:hover {
+      background: #fee2e2;
+      border-color: #dc9999;
+    }
+
+    .account-with-logout .logout-button:focus-visible {
+      outline: 2px solid #b42318;
+      outline-offset: 3px;
+    }
+
+    .account-with-logout .logout-button svg {
+      flex-shrink: 0;
+    }
+  </style>
 </head>
 
 <body class="<%= user ? 'signed-in' : 'signed-out' %>">
@@ -26,9 +89,11 @@
         <!-- Graduation Cap -->
         <polygon points="32,6 50,14 32,21 14,14" fill="#16325b" stroke="none"/>
         <line x1="46" y1="16" x2="46" y2="25"/>
+
         <!-- Tower & Bell -->
         <path d="M24 20v11M40 20v11"/>
         <path d="M32 23c-2.2 0-3.5 1.5-3.5 3.8V29h7v-2.2c0-2.3-1.3-3.8-3.5-3.8z" fill="#16325b" stroke="none"/>
+
         <!-- Building Roof & Walls -->
         <polyline points="11,36 17,29 24,29"/>
         <polyline points="53,36 47,29 40,29"/>
@@ -36,17 +101,22 @@
         <line x1="14" y1="36" x2="14" y2="55"/>
         <line x1="50" y1="36" x2="50" y2="55"/>
         <circle cx="32" cy="40" r="2.8"/>
+
         <!-- Arch Door -->
         <path d="M27.5 55v-6a4.5 4.5 0 0 1 9 0v6"/>
+
         <!-- Leaf (Left) -->
         <path d="M23 53c-8-1-12-6-12-14 8 0 13 5 12 14z" fill="#ffffff"/>
         <path d="M14 43l7 8"/>
+
         <!-- Wrench (Right) -->
         <path d="M41.5 55v-7.5a4.5 4.5 0 0 1-2.2-6.2l2.4 2.4 2.2-.6.6-2.2-2.4-2.4a4.5 4.5 0 0 1 4.4 7.7V55" fill="#ffffff"/>
+
         <!-- Ground Line -->
         <line x1="9" y1="55" x2="55" y2="55"/>
       </svg>
     </span>
+
     <span>
       CampusCare
       <small>MAINTENANCE PORTAL</small>
@@ -110,35 +180,63 @@
       <p>Every request makes a little difference.</p>
     </div>
 
-    <div class="account">
-      <% if (user.profile_photo) { %>
-        <img
-          src="<%= user.profile_photo %>"
-          alt="<%= user.name %>"
-          class="avatar"
-        >
-      <% } else { %>
-        <span class="avatar">
-          <%= user.name.trim().split(/\s+/).map(part => part[0]).slice(0, 2).join('').toUpperCase() %>
+    <!-- ACCOUNT PROFILE AND LOG OUT -->
+    <div class="account account-with-logout">
+
+      <div class="account-info">
+
+        <% if (user.profile_photo) { %>
+          <img
+            src="<%= user.profile_photo %>"
+            alt="<%= user.name %>"
+            class="avatar"
+          >
+        <% } else { %>
+          <span class="avatar">
+            <%= user.name.trim().split(/\s+/).map(part => part[0]).slice(0, 2).join('').toUpperCase() %>
+          </span>
+        <% } %>
+
+        <span class="account-name">
+          <%= user.name %>
+          <small><%= user.role %></small>
         </span>
-      <% } %>
 
-      <span>
-        <%= user.name %>
-        <small><%= user.role %></small>
-      </span>
+      </div>
 
-      <form action="/logout" method="POST">
+      <!-- LOG OUT BUTTON -->
+      <form
+        action="/logout"
+        method="POST"
+        class="logout-form"
+      >
         <button
-          class="button button-ghost button-small"
+          class="logout-button"
           type="submit"
-          title="Log out"
-          aria-label="Log out"
         >
-          ↪
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M10 17l5-5-5-5"/>
+            <path d="M15 12H3"/>
+            <path d="M13 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/>
+          </svg>
+
+          Log out
         </button>
       </form>
+
     </div>
+
   <% } else { %>
     <div style="display: flex; gap: 8px; align-items: center;">
       <a href="/login" class="button button-ghost button-small">Log in</a>
@@ -172,9 +270,14 @@
 <script>
   document.addEventListener("DOMContentLoaded", function () {
     const currentPath = window.location.pathname;
+
     document.querySelectorAll(".nav a").forEach(function (link) {
       const href = link.getAttribute("href");
-      if (href === currentPath || (href !== "/dashboard" && currentPath.startsWith(href))) {
+
+      if (
+        href === currentPath ||
+        (href !== "/dashboard" && currentPath.startsWith(href))
+      ) {
         link.classList.add("active");
       }
     });
