@@ -137,6 +137,7 @@
               accept="image/*"
               capture="environment"
               hidden
+              disabled
             >
 
             <button
@@ -156,6 +157,7 @@
               name="request_photo"
               accept="image/jpeg,image/png,image/webp,image/gif"
               hidden
+              disabled
             >
 
             <button
@@ -272,6 +274,9 @@
     updateCounter();
   });
 
+  // REQUEST FORM
+  const requestForm = document.getElementById("request-form");
+
   // CAMERA AND UPLOAD INPUTS
   const cameraInput = document.getElementById("request-camera");
   const photoInput = document.getElementById("request-photo");
@@ -286,14 +291,35 @@
 
   let previewUrl = null;
 
+  // ENABLE ONLY THE SELECTED FILE INPUT
+  function syncPhotoInputs() {
+    const hasCameraPhoto = cameraInput.files.length > 0;
+    const hasUploadedPhoto = photoInput.files.length > 0;
+
+    cameraInput.disabled = !hasCameraPhoto;
+    photoInput.disabled = !hasUploadedPhoto;
+
+    // Prevent both files from being submitted.
+    if (hasCameraPhoto && hasUploadedPhoto) {
+      cameraInput.value = "";
+      cameraInput.disabled = true;
+    }
+  }
+
   // OPEN CAMERA
   takePhotoButton.addEventListener("click", function () {
+    cameraInput.disabled = false;
     cameraInput.click();
+
+    syncPhotoInputs();
   });
 
   // OPEN GALLERY / FILE PICKER
   uploadPhotoButton.addEventListener("click", function () {
+    photoInput.disabled = false;
     photoInput.click();
+
+    syncPhotoInputs();
   });
 
   // CLEAR PREVIEW
@@ -313,6 +339,7 @@
     const file = selectedInput.files[0];
 
     if (!file) {
+      syncPhotoInputs();
       return;
     }
 
@@ -325,18 +352,25 @@
 
     if (!allowedTypes.includes(file.type)) {
       alert("Please select a JPG, PNG, WEBP or GIF image.");
+
       selectedInput.value = "";
+      syncPhotoInputs();
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
       alert("The image must be 5 MB or smaller.");
+
       selectedInput.value = "";
+      syncPhotoInputs();
       return;
     }
 
-    // Only one photo should be submitted.
+    // Clear and disable the other input.
     otherInput.value = "";
+    otherInput.disabled = true;
+
+    selectedInput.disabled = false;
 
     // Clear the previous preview.
     clearPreview();
@@ -347,6 +381,8 @@
 
     photoFileName.textContent = file.name;
     previewContainer.style.display = "block";
+
+    syncPhotoInputs();
   }
 
   // CAMERA PHOTO SELECTED
@@ -363,8 +399,20 @@
   removePhotoButton.addEventListener("click", function () {
     cameraInput.value = "";
     photoInput.value = "";
+
+    cameraInput.disabled = true;
+    photoInput.disabled = true;
+
     clearPreview();
   });
+
+  // SUBMIT ONLY ONE PHOTO
+  requestForm.addEventListener("submit", function () {
+    syncPhotoInputs();
+  });
+
+  // INITIALIZE PHOTO INPUTS
+  syncPhotoInputs();
 </script>
 
 <%- include("partials/footer") %>
